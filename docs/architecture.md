@@ -88,6 +88,9 @@ Patterns in the `platform` module (reasons in [ADR 0010](adr/0010-architecture-s
   start of its text and the platform's site ([ADR 0015](adr/0015-platform-notification-feed.md)). A redelivered mail
   publishes nothing. A parser that fails leaves the mail `unrecognized` instead of rejecting it, and the stored raw
   message can be read again.
+- An account security mail that no parser understands (password reset, sign-in from a new device, verification code,
+  card authentication; recognized by its subject) is dropped without being stored or shown, whatever its sender: such
+  mails arrive with the forwarded platform mails and carry links or codes that give access to the user's account.
 - `job` turns each `JobDiscovered` event into a job of the workspace, unique per platform listing and owner. Only a
   newer platform update changes a job, so repeated events are harmless; a new job publishes `JobPublished`.
 
