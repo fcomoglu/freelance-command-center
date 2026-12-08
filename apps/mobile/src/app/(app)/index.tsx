@@ -1,4 +1,4 @@
-import { type components, unwrap } from '@fcc/api-client';
+import { type components, type Platform, platforms, unwrap } from '@fcc/api-client';
 import { formatBudget, formatRelativeTime } from '@fcc/i18n';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -15,9 +15,7 @@ import { useTheme } from '@/hooks/use-theme';
 import { describeError } from '@/problem';
 
 type Job = components['schemas']['Job'];
-type Platform = Job['platform'];
 
-const platforms: Platform[] = ['freelancer', 'upwork', 'fiverr', 'bionluk', 'arc_dev'];
 const PAGE_SIZE = 20;
 // The server syncs platforms every few minutes; polling more often would only repeat the same data.
 const REFRESH_INTERVAL_MS = 60_000;

@@ -111,6 +111,7 @@ Other notes:
   React range includes the version mobile pins, so the workspace holds one React copy, which the tests need.
 - Server state with TanStack Query; API calls only through `packages/api-client` (`createApiClient`). Never edit
   `openapi.json` or `src/schema.d.ts` by hand.
+- Lists of platforms use `platforms` from `@fcc/api-client`, never a list of their own.
 - Sessions: `createApiClient` also returns a `session` that keeps the access token in memory, refreshes it before it
   expires (one refresh at a time) and ends the session on a rejected token. Screens never handle tokens themselves.
 - API errors: show `t(errorKey(problem.code))` from `@fcc/i18n`; every error code the API can return has a key under

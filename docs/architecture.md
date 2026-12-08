@@ -51,7 +51,9 @@ Patterns in the `platform` module (reasons in [ADR 0010](adr/0010-architecture-s
 - **Strategy + registry:** every adapter is a strategy for its ports; `PlatformRegistry` selects it by
   `PlatformCode` and answers which capabilities a platform has. A platform's adapters live in its own package
   (`adapter.out.<platform>`), so adding a platform, or moving one between its API and its e-mails, changes that
-  package; outside it, only the `PlatformCode` constant and the platform's name in the translations.
+  package; outside it, a new platform needs only its `PlatformCode` constant, its name in the translations and its
+  entry in the clients' platform list (`platforms` in `@fcc/api-client`). A test and the type check fail until the
+  name and the entry exist.
 - **Anti-corruption layer:** a translator per platform maps platform data to the canonical `JobListing` model. The raw
   payload is kept (JSONB) so mappings can be fixed and re-applied.
 - **Decorators** around adapters for rate limiting, retries and circuit breaking (planned), so adapters contain only

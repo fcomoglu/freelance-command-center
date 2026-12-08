@@ -1,3 +1,4 @@
+import { platforms } from '@fcc/api-client';
 import { createRootRoute, createRoute, createRouter, Outlet, redirect } from '@tanstack/react-router';
 
 import { api } from './api';
@@ -44,8 +45,6 @@ function searchText(value: unknown): string | undefined {
   if (typeof value === 'number') return String(value);
   return undefined;
 }
-
-const platforms: ConnectablePlatform[] = ['freelancer', 'upwork', 'fiverr', 'bionluk', 'arc_dev'];
 
 const rootRoute = createRootRoute({ component: Outlet });
 

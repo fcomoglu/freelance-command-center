@@ -5,6 +5,7 @@ import type { paths } from './schema';
 import { type ExclusiveRunner, type RefreshTokenStore, Session } from './session';
 
 export type { components, paths } from './schema';
+export { platforms, type Platform } from './platforms';
 export { ApiError, toProblem, unwrap, type ApiProblem } from './problem';
 export { Session, type ExclusiveRunner, type RefreshTokenStore, type SessionStatus } from './session';
 
