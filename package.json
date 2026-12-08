@@ -24,6 +24,6 @@
     "api:generate": "npm run generate --workspace packages/api-client"
   },
   "devDependencies": {
-    "prettier": "^3.10.1"
+    "prettier": "^3.10.2"
   }
 }
