@@ -8,15 +8,15 @@ A Java 25 / Spring Boot 4 **modular monolith** with **hexagonal** modules and **
 React Native clients on a generated, typed API contract, and a containerized production stack behind Cloudflare.
 
 > Status: running in production. Accounts, forwarded platform e-mails, the job feed, job alerts, the message inbox and
-> the notification feed work end to end; Freelancer.com's project digest is read, the other platforms' e-mails are
-> next.
+> the notification feed work end to end; Freelancer.com's project digest and Upwork's job alerts are read, the other
+> e-mails are next.
 
 ## Features
 
 | Feature | Status |
 |---|---|
 | **Accounts:** sign-up with e-mail verification, sign-in on web and mobile, password reset | done |
-| **Unified job feed:** Freelancer.com, Upwork, Arc.dev and Bionluk through their notification e-mails, forwarded to the workspace's inbox address | in progress (Freelancer.com projects are read; parsers for the other platforms' job e-mails are next) |
+| **Unified job feed:** Freelancer.com, Upwork, Arc.dev and Bionluk through their notification e-mails, forwarded to the workspace's inbox address | in progress (Freelancer.com projects and Upwork job alerts are read; parsers for the other platforms' job e-mails are next) |
 | **Job alerts:** keyword filters per workspace, push notifications for matching jobs | done (Android) |
 | **Unified messages:** conversations from every platform in one list, with unread state and push notifications; replies are written on the platform | in progress (parsers for the message e-mails are next) |
 | **Bid and platform notifications:** decisions on your proposals and platform notices in one feed | in progress (every forwarded platform e-mail appears as a notice; proposal decisions need their parsers) |
