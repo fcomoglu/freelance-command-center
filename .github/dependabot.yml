@@ -9,13 +9,26 @@ updates:
     schedule:
       interval: weekly
     ignore:
-      # Expo pins compatible versions; upgrade with `npx expo install --fix` instead.
+      # Expo pins compatible versions (React included, which web shares as one copy);
+      # upgrade with `npx expo install --fix` instead.
       - dependency-name: 'expo*'
       - dependency-name: 'react-native*'
+      - dependency-name: 'react'
+      - dependency-name: 'react-dom'
+      # openapi-typescript needs the TypeScript compiler API, which TypeScript 7 does not provide.
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
+      # The types follow the Node major used in CI and the web image.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: docker-compose
     directory: /infra
     schedule:
       interval: weekly
+    ignore:
+      # A major PostgreSQL version cannot open the previous major's data directory; it needs a planned migration.
+      - dependency-name: 'postgres'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
