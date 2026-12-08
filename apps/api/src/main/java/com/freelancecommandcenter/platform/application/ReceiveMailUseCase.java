@@ -10,6 +10,7 @@ import com.freelancecommandcenter.platform.application.port.out.MailReader;
 import com.freelancecommandcenter.platform.application.port.out.MailSource;
 import com.freelancecommandcenter.platform.application.port.out.PlatformMailParser;
 import com.freelancecommandcenter.platform.application.port.out.PlatformMailParser.ParsedMail;
+import com.freelancecommandcenter.platform.domain.AccountSecurityMail;
 import com.freelancecommandcenter.platform.domain.InboundMail;
 import com.freelancecommandcenter.platform.domain.InboundMail.Status;
 import com.freelancecommandcenter.platform.domain.MailInbox;
@@ -33,7 +34,8 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Accepts a forwarded e-mail for a workspace inbox (ADR 0012): identifies the platform by the sender, reads the mail
  * with that platform's parsers and stores the raw message. Jobs, messages and notifications in the mail are published
- * as private to the workspace; a platform mail no parser understands is published as a notice (ADR 0015).
+ * as private to the workspace; a platform mail no parser understands is published as a notice (ADR 0015). An account
+ * security mail no parser understands is dropped unread ({@link AccountSecurityMail}).
  * Re-delivered mails (same Message-ID) are stored and read once.
  */
 @Service
@@ -73,7 +75,9 @@ public class ReceiveMailUseCase {
         STORED,
         DUPLICATE,
         /** No workspace has this address, for example because it was renewed. */
-        UNKNOWN_RECIPIENT
+        UNKNOWN_RECIPIENT,
+        /** An account security mail, such as a password reset, which is neither stored nor shown. */
+        DISCARDED
     }
 
     /**
@@ -92,6 +96,12 @@ public class ReceiveMailUseCase {
         Optional<MailSource> source = platforms.mailSourceOf(message.sender());
         Optional<PlatformCode> platform = source.map(MailSource::platform);
         Optional<ParsedMail> parsed = platform.flatMap(code -> parse(code, message, now));
+        if (parsed.isEmpty() && AccountSecurityMail.matches(message)) {
+            log.info(
+                    "Discarded an account security mail from {}",
+                    platform.map(PlatformCode::value).orElse("an unknown sender"));
+            return Outcome.DISCARDED;
+        }
         Status status = platform.isEmpty()
                 ? Status.UNKNOWN_SENDER
                 : parsed.isPresent() ? Status.PROCESSED : Status.UNRECOGNIZED;

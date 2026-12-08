@@ -105,6 +105,39 @@ class ReceiveMailUseCaseTest {
         assertThat(events).isEmpty();
     }
 
+    @Test
+    void anAccountSecurityMailNoParserUnderstandsIsNeitherStoredNorShown() {
+        ReceiveMailUseCase receiver = receiver(parser((mail, at) -> Optional.empty()));
+        message = security("team@arc.dev");
+
+        assertThat(receiver.receive(ADDRESS, new byte[0])).isEqualTo(Outcome.DISCARDED);
+        message = security("bank@example.com");
+        assertThat(receiver.receive(ADDRESS, new byte[0])).isEqualTo(Outcome.DISCARDED);
+
+        assertThat(stored).isEmpty();
+        assertThat(events).isEmpty();
+    }
+
+    @Test
+    void aMailAParserUnderstandsIsReadEvenWhenItsSubjectSoundsLikeAccountSecurity() {
+        message = security("jobs@arc.dev");
+        ReceiveMailUseCase receiver = receiver(parser((mail, at) -> Optional.of(jobs("42"))));
+
+        assertThat(receiver.receive(ADDRESS, new byte[0])).isEqualTo(Outcome.STORED);
+
+        assertThat(events).hasSize(1);
+    }
+
+    private static MailMessage security(String sender) {
+        return new MailMessage(
+                Optional.of("<" + sender + ">"),
+                sender,
+                "Reset your password",
+                Optional.empty(),
+                Optional.of("Use this link to choose a new password."),
+                Optional.empty());
+    }
+
     private ReceiveMailUseCase receiver(PlatformMailParser... parsers) {
         return new ReceiveMailUseCase(
                 new SingleInbox(),
