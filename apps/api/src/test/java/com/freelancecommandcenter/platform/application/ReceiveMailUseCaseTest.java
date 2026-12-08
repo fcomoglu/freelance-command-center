@@ -19,7 +19,6 @@ import com.freelancecommandcenter.shared.pagination.KeysetCursor;
 import com.freelancecommandcenter.shared.platform.PlatformCode;
 import java.net.URI;
 import java.time.Clock;
-import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -111,14 +110,9 @@ class ReceiveMailUseCaseTest {
                 new SingleInbox(),
                 new InMemoryMails(),
                 raw -> message,
-                new PlatformRegistry(
-                        List.of(), List.of(TestMailSource.ARC_DEV), List.of(parsers), List.of(), List.of(), List.of()),
+                new PlatformRegistry(List.of(TestMailSource.ARC_DEV), List.of(parsers)),
                 events::add,
-                new PlatformProperties(
-                        new PlatformProperties.JobSync(
-                                false, Duration.ofMinutes(5), Duration.ZERO, Duration.ofHours(1)),
-                        new PlatformProperties.Mail("inbound.localhost", "", DataSize.ofMegabytes(5)),
-                        TestProperties.connections()),
+                new PlatformProperties(new PlatformProperties.Mail("inbound.localhost", "", DataSize.ofMegabytes(5))),
                 Clock.fixed(NOW, ZoneOffset.UTC));
     }
 

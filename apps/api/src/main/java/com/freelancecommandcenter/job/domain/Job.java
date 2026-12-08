@@ -5,19 +5,16 @@ import com.freelancecommandcenter.shared.id.WorkspaceId;
 import com.freelancecommandcenter.shared.platform.PlatformCode;
 import java.time.Instant;
 import java.util.Objects;
-import java.util.Optional;
 
 /**
- * A job in the catalog, unique per platform listing ({@code platform} + {@code externalId}) and owner. Its content
- * follows the platform: only a newer platform update replaces it, so repeated or out-of-order deliveries change nothing.
- *
- * <p>A job read from a platform API is public; a job read from a forwarded e-mail is private to the workspace that
- * forwarded it, its owner.
+ * A job in the catalog, unique per platform listing ({@code platform} + {@code externalId}) and owner: the workspace
+ * that forwarded the e-mail it was read from, the only one that sees it. Its content follows the platform: only a newer
+ * platform update replaces it, so repeated or out-of-order deliveries change nothing.
  */
 public final class Job {
 
     private final JobId id;
-    private final Optional<WorkspaceId> owner;
+    private final WorkspaceId owner;
     private final PlatformCode platform;
     private final String externalId;
     private JobContent content;
@@ -27,7 +24,7 @@ public final class Job {
 
     private Job(
             JobId id,
-            Optional<WorkspaceId> owner,
+            WorkspaceId owner,
             PlatformCode platform,
             String externalId,
             JobContent content,
@@ -45,7 +42,7 @@ public final class Job {
     }
 
     public static Job discover(
-            Optional<WorkspaceId> owner,
+            WorkspaceId owner,
             PlatformCode platform,
             String externalId,
             JobContent content,
@@ -58,7 +55,7 @@ public final class Job {
     /** Rebuilds a job from storage. */
     public static Job restore(
             JobId id,
-            Optional<WorkspaceId> owner,
+            WorkspaceId owner,
             PlatformCode platform,
             String externalId,
             JobContent content,
@@ -87,8 +84,8 @@ public final class Job {
         return id;
     }
 
-    /** The only workspace that sees this job; empty for a job every workspace sees. */
-    public Optional<WorkspaceId> owner() {
+    /** The only workspace that sees this job. */
+    public WorkspaceId owner() {
         return owner;
     }
 

@@ -59,7 +59,7 @@ class JobEntity {
 
     void apply(Job job) {
         JobContent content = job.content();
-        ownerWorkspaceId = job.owner().map(WorkspaceId::value).orElse(null);
+        ownerWorkspaceId = job.owner().value();
         platform = job.platform().value();
         externalId = job.externalId();
         title = content.title();
@@ -92,7 +92,7 @@ class JobEntity {
                 Optional.ofNullable(language));
         return Job.restore(
                 new JobId(id),
-                Optional.ofNullable(ownerWorkspaceId).map(WorkspaceId::new),
+                new WorkspaceId(ownerWorkspaceId),
                 PlatformCode.fromValue(platform),
                 externalId,
                 content,

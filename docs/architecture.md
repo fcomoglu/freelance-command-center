@@ -22,15 +22,13 @@ flowchart LR
     db[(PostgreSQL)]
     redis[(Redis)]
     claude[Claude API]
-    flapi[Freelancer.com API]
-    sites[Platforms read from e-mail<br/>Upwork, Fiverr, Bionluk, Arc.dev]
+    sites[Platforms<br/>Freelancer.com, Upwork, Fiverr, Bionluk, Arc.dev]
     mailbox[User's mailbox]
 
     user --> web & mobile
     web & mobile -->|REST / JSON| api
     api --> db & redis
     api --> claude
-    api --> flapi
     sites -->|notification e-mails| mailbox
     mailbox -->|forwarding rule| mail
     mail -->|raw MIME, webhook| api
@@ -38,50 +36,36 @@ flowchart LR
 
 ## Platform integration strategy
 
-| Platform | Integration | Notes |
-|---|---|---|
-| Freelancer.com | Official REST API | Server-side job sync with one configured access token; messages and bid status through each user's OAuth 2 connection; bid submission through the API (planned). |
-| Upwork, Fiverr, Bionluk, Arc.dev | Forwarded notification e-mails ([ADR 0012](adr/0012-platforms-without-api-via-forwarded-notification-emails.md), [ADR 0017](adr/0017-upwork-through-forwarded-notification-emails.md)) | Fiverr, Bionluk and Arc.dev forbid automated access in their terms, and Upwork grants API keys only to accounts with substantial platform activity, so the application never touches these sites. The user forwards the platform's notification e-mails to the workspace's inbox address; replies and proposals happen on the platform. The e-mails differ per platform: Upwork sends job alerts for saved searches, messages, and proposal and contract updates; Arc.dev sends matching jobs; Fiverr, a seller marketplace without a job board, sends messages, orders and buyer briefs; Bionluk sends messages and notices, and only the buyer requests it e-mails reach the feed. |
+Every platform is read from the notification e-mails the user forwards to the workspace's inbox address
+([ADR 0012](adr/0012-platforms-without-api-via-forwarded-notification-emails.md),
+[ADR 0018](adr/0018-every-platform-through-forwarded-notification-emails.md)); the application never accesses a
+platform. Fiverr, Bionluk and Arc.dev forbid automated access in their terms, Upwork grants API keys only to accounts
+with substantial platform activity, and Freelancer.com reviews every OAuth app; e-mail works for every user without
+any of that. Replies and proposals happen on the platform.
+
+| Platform | What its e-mails bring |
+|---|---|
+| Freelancer.com | A daily digest of projects matching the user's skills, messages, bid updates |
+| Upwork | Job alerts for saved searches, messages, proposal and contract updates |
+| Fiverr | A seller marketplace without a job board: messages, orders and buyer briefs |
+| Bionluk | Messages and notices; only the buyer requests it e-mails reach the feed |
+| Arc.dev | Matching jobs |
 
 Patterns in the `platform` module (reasons in [ADR 0010](adr/0010-architecture-style-and-platform-patterns.md)):
 
-- **Capability ports (interface segregation):** `JobSource`, `MessageSource`, `ProposalStatusTracker` and
-  `AccountConnector` for platform APIs, `MailSource` and `PlatformMailParser` for forwarded e-mails;
-  `ProposalSubmitter` (planned). Each platform adapter implements only the capabilities the platform supports.
-- **Strategy + registry:** every adapter is a strategy for its ports; `PlatformRegistry` selects it by
-  `PlatformCode` and answers which capabilities a platform has. A platform's adapters live in its own package
-  (`adapter.out.<platform>`), so adding a platform, or moving one between its API and its e-mails, changes that
-  package; outside it, a new platform needs only its `PlatformCode` constant, its name in the translations and its
-  entry in the clients' platform list (`platforms` in `@fcc/api-client`). A test and the type check fail until the
-  name and the entry exist.
-- **Anti-corruption layer:** a translator per platform maps platform data to the canonical `JobListing` model. The raw
-  payload is kept (JSONB) so mappings can be fixed and re-applied.
-- **Decorators** around adapters for rate limiting, retries and circuit breaking (planned), so adapters contain only
-  platform logic.
-- **Mail sources and parsers:** a platform read from e-mail has a `MailSource` with the domains it sends from and its
-  site; `PlatformRegistry` assigns each forwarded mail to the platform of the most specific matching sender domain. A
-  `PlatformMailParser` (strategy) reads one kind of notification e-mail of a platform into the same canonical model,
-  so the rest of the system does not know whether a job came from an API or from an e-mail. A platform has any
+- **Capability ports (interface segregation):** `MailSource` (the domains a platform sends its e-mails from and its
+  site) and `PlatformMailParser` (one kind of its e-mails).
+- **Strategy + registry:** every adapter is a strategy for its port; `PlatformRegistry` selects it by `PlatformCode`
+  and assigns each forwarded mail to the platform of the most specific matching sender domain. A platform's adapters
+  live in its own package (`adapter.out.<platform>`), so adding a platform changes that package; outside it, a new
+  platform needs only its `PlatformCode` constant, its name in the translations and its entry in the clients'
+  platform list (`platforms` in `@fcc/api-client`). A test and the type check fail until the name and the entry
+  exist.
+- **Anti-corruption layer and chain of parsers:** a `PlatformMailParser` reads one kind of notification e-mail of a
+  platform into the canonical models (`JobListing`, `PlatformMessage`, `PlatformNotification`). A platform has any
   number of parsers; the first one that understands a mail reads it, and a mail no parser understands is shown as a
-  notice. The parsers for Upwork, Fiverr, Bionluk and Arc.dev mails are (planned).
-
-### Job sync
-
-Platforms with a job API are polled by the `platform` module (`JobSyncUseCase`, every 5 minutes by default,
-`fcc.platform.job-sync.*`):
-
-- The jobs read this way are public and shared by all workspaces
-  ([ADR 0007](adr/0007-module-boundaries-and-data-ownership.md)), so one credential per platform from the server
-  configuration is enough. A platform without configured credentials is not registered.
-  - Freelancer.com: a personal access token (`FREELANCER_ACCESS_TOKEN`).
-- A per-platform **high-watermark** (the newest listing update seen) limits each run to listings updated since the
-  last run, and a run reads a bounded number of pages to stay within the platform's rate limits. Freelancer.com lists
-  by update time, oldest first, so a backlog is worked off over several runs without gaps. A failed run keeps the
-  watermark, and the next run reads the same period again.
-- Each run stores the raw payloads and one `JobDiscovered` event per listing in one transaction (outbox); the
-  platform call itself happens outside the transaction.
-- `job` turns each event into a catalog job, unique per platform listing and owner. Only a newer platform update changes a
-  job, so repeated events are harmless; a new job publishes `JobPublished`.
+  notice. The raw mail is kept, so an improved parser can read it again. The parsers for the platforms' mails are
+  (planned).
 
 ### Forwarded platform e-mails
 
@@ -104,54 +88,28 @@ Platforms with a job API are polled by the `platform` module (`JobSyncUseCase`, 
   start of its text and the platform's site ([ADR 0015](adr/0015-platform-notification-feed.md)). A redelivered mail
   publishes nothing. A parser that fails leaves the mail `unrecognized` instead of rejecting it, and the stored raw
   message can be read again.
+- `job` turns each `JobDiscovered` event into a job of the workspace, unique per platform listing and owner. Only a
+  newer platform update changes a job, so repeated events are harmless; a new job publishes `JobPublished`.
 
 ### New-job notifications
 
 - Each workspace has one **job filter** (`matching`, `/api/v1/job-filter`): keywords and platforms. A job matches
   when it is on a chosen platform and its title, description or skills contain a keyword as a whole word or phrase,
   ignoring case. A filter without keywords matches nothing, so nobody is notified before choosing keywords.
-- `matching` checks every `JobPublished` against the filters of its platform that have keywords and publishes
-  `JobMatched` per matching workspace.
+- `matching` checks every `JobPublished` against the filter of the job's owner and publishes `JobMatched` when it
+  matches.
 - `notification` pushes each match to the phones of the workspace (`/api/v1/devices`, one per Expo push token, with
   the app language for the texts) through the Expo Push Service, which forwards to FCM and APNs. The log
   `notification.job_notifications` makes repeated events harmless. Tokens the service reports as unregistered are
   removed; delivery receipts are not read. Push is best effort: a failed push is logged, not retried.
 
-### Platform account connections
-
-Reasons in [ADR 0014](adr/0014-platform-account-connections.md).
-
-- A workspace connects at most one account per platform with the OAuth 2 authorization code flow:
-  `POST /api/v1/platform-connections/{platform}/authorizations` returns the consent page with a single-use `state`
-  (15 minutes, bound to the workspace); the platform returns the user to the web client at
-  `/connections/{platform}/callback` (`fcc.platform.connections.redirect-base-url`), which posts `code` and
-  `state` to `POST /api/v1/platform-connections/{platform}`. `DELETE` on the same path deletes the tokens.
-- Only platforms whose OAuth app is configured are connectable:
-  - Freelancer.com: `FREELANCER_CLIENT_ID` and `FREELANCER_CLIENT_SECRET`, advanced scopes `fln:project_manage` and
-    `fln:messaging`; messages from `/api/messages/0.1/messages/` with their threads and users, bids from
-    `/api/projects/0.1/bids/` with their projects.
-- Connectors use the standard OAuth 2 token endpoint of their platform (`OAuthTokenClient`).
-- Tokens are stored in `platform.connections` encrypted with AES-256-GCM under `PLATFORM_TOKEN_KEY`; the API does not
-  start with a configured OAuth app and no key.
-- `ConnectionSyncUseCase` reads every active connection every 2 minutes (`fcc.platform.connections.sync.*`), its
-  messages and then its proposals in one task, so the two reads never renew the same tokens at once. Tokens are renewed
-  10 minutes before they expire. A rejected read is retried once with renewed tokens;
-  a connection whose tokens are still refused becomes `reconnect_required` and is skipped until connected again.
-  - Messages: the read starts at the newest message read (a new connection looks back 7 days), and the messages are
-    published as `MessageReceived` with the new read position in one transaction.
-  - Proposals (Freelancer.com bids): the proposals submitted in the last 30 days are read with
-    their current status and compared with the status stored at the previous read (`platform.proposal_statuses`);
-    each decision of the client (shortlisted, awarded, rejected, award revoked) is published as
-    `NotificationReceived`. The first read of a connection only stores the statuses.
-
 ### Messages
 
 Reasons in [ADR 0013](adr/0013-unified-messages-with-two-levels-of-detail.md).
 
-- `platform` delivers every message, from a platform API or a forwarded e-mail, as a `MessageReceived` event in the
-  canonical `PlatformMessage` form. Its level of detail is `full` (API: the whole message) or `notice` (e-mail: what
-  the notification showed, possibly nothing). Messages from the Freelancer.com API come through the workspace's
-  [account connections](#platform-account-connections).
+- `platform` delivers every message read from a forwarded e-mail as a `MessageReceived` event in the canonical
+  `PlatformMessage` form. Its level of detail is `notice` (what the notification showed, possibly nothing), or `full`
+  when the e-mail carries the whole message.
 - `messaging` keeps one conversation per workspace and platform conversation, and each message once per conversation.
   The messages of one conversation are applied one after the other under a row lock. The conversation's summary
   (other party, link, preview, level of detail) follows its newest message.
@@ -166,10 +124,9 @@ Reasons in [ADR 0013](adr/0013-unified-messages-with-two-levels-of-detail.md).
 Reasons in [ADR 0015](adr/0015-platform-notification-feed.md).
 
 - `platform` delivers every notification as a `NotificationReceived` event in the canonical `PlatformNotification`
-  form: decisions on the user's proposals from the [account connections](#platform-account-connections) and notices
-  from [forwarded e-mails](#forwarded-platform-e-mails). The kind is `proposal_shortlisted`, `proposal_awarded`,
-  `proposal_rejected`, `proposal_revoked` or `notice`; clients translate the kind, a notice carries the platform's own
-  text.
+  form, read from [forwarded e-mails](#forwarded-platform-e-mails). The kind is `proposal_shortlisted`,
+  `proposal_awarded`, `proposal_rejected`, `proposal_revoked` (decisions on the user's proposals, once a parser reads
+  them) or `notice`; clients translate the kind, a notice carries the platform's own text.
 - `notification` keeps each notification once per workspace and platform id (`notification.notifications`) and lists
   the feed newest first (`/api/v1/notifications`). Unread state is kept by the application
   (`POST /api/v1/notifications/{id}/read`, `POST /api/v1/notifications/read` for all).
@@ -181,14 +138,14 @@ Reasons in [ADR 0015](adr/0015-platform-notification-feed.md).
 | Module | Responsibility |
 |---|---|
 | `identity` | Users, workspaces, authentication (JWT access + refresh tokens). |
-| `profile` | The freelancer's professional profile, imported read-only from the connected platform accounts; input of AI scoring and proposals (planned). |
-| `platform` | Platform connections (OAuth tokens, inbox addresses for forwarded e-mails), per-platform adapters, sync scheduling. The only module that knows platform specifics. |
-| `job` | The job catalog: normalized listings, de-duplication, visibility. Holds no per-user data. |
+| `profile` | The freelancer's professional profile, the input of AI scoring and proposals (planned). |
+| `platform` | Inbox addresses for forwarded e-mails and the per-platform mail sources and parsers. The only module that knows platform specifics. |
+| `job` | The jobs of each workspace, read from its forwarded e-mails: normalized listings and de-duplication. |
 | `messaging` | The inbox: conversations and messages from every platform, per workspace, with unread state. |
 | `matching` | Per-workspace job filters, rule-based pre-filtering and fit scores; re-scores when the profile or filters change. |
-| `proposal` | Proposal drafts, approval workflow, submission and outcome tracking (submitted → viewed → shortlisted → won / lost). |
+| `proposal` | Proposal drafts the user submits on the platform, and their outcomes (viewed → shortlisted → won / lost) from the platforms' e-mails. |
 | `ai` | Claude integration: scoring, drafting, pricing. Prompt templates, caching strategy, usage/cost tracking per workspace. |
-| `notification` | The notification feed (new jobs, messages, bid status, platform notices), the phones registered for push, and delivery: push (mobile), e-mail and in-app. |
+| `notification` | The notification feed (proposal decisions, platform notices), the phones registered for push, and delivery of new jobs, messages and notifications: push (mobile), e-mail and in-app. |
 | `shared` | Cross-cutting kernel: IDs (including `WorkspaceId`), platform codes, money, pagination, error model, HTTP client settings. Kept deliberately small. |
 
 Each module follows the hexagonal layout described in `CLAUDE.md` (`domain` / `application` / `adapter`).
@@ -200,11 +157,8 @@ platform.
 
 - Every user-owned record belongs to a **workspace** (`WorkspaceId`), not directly to a user. A user has exactly one
   workspace; the indirection lets agencies and teams be added without a schema migration.
-- **Job visibility** depends on the source:
-  - Jobs from official APIs are **public**: fetched once into a shared catalog and visible to every workspace.
-  - Jobs read from forwarded e-mails are **private** to the workspace whose inbox received them; data from one
-    user's mail is never shown to another user.
-- Messages, notifications, scores, filters, proposals and AI usage are always per workspace.
+- Jobs, messages, notifications, scores, filters, proposals and AI usage are always per workspace: everything comes
+  from the e-mails a workspace forwarded, and data from one user's mail is never shown to another user.
 
 ## Authentication
 
@@ -212,8 +166,8 @@ Owned by the `identity` module; details and reasons in [ADR 0008](adr/0008-authe
 
 - Sign-up and sign-in with e-mail and password. Passwords are hashed with Argon2id. Responses never reveal whether an
   e-mail address is registered.
-- Sign-up creates the user and their workspace. Unverified users can sign in; connecting platforms requires a
-  verified e-mail address.
+- Sign-up creates the user and their workspace and sends a link to confirm the e-mail address; unverified users can
+  sign in and use the application.
 - **Access token:** RS256-signed JWT, valid for 15 minutes, carrying the user id (`sub`) and workspace id (`wid`).
   Every module reads it through Spring Security's resource-server support; controllers receive the caller as an
   `AuthenticatedUser`.
@@ -254,13 +208,13 @@ Reasons in [ADR 0009](adr/0009-api-contract.md).
   `identity.invalid_token`). Validation errors use `code: "validation.failed"` and an `errors` array
   of `{"field", "code"}` (`validation.not_blank`, ...). Clients translate `code`; `detail` is English text for
   developers and is never shown to users.
-- **Idempotency:** endpoints with external side effects (submitting a proposal) accept an `Idempotency-Key` header.
+- **Idempotency:** endpoints with external side effects accept an `Idempotency-Key` header.
 
 ## Core flow: from new job to proposal
 
 ```mermaid
 sequenceDiagram
-    participant S as Scheduler / Inbound mail
+    participant S as Inbound mail
     participant P as platform
     participant J as job
     participant M as matching
@@ -268,19 +222,19 @@ sequenceDiagram
     participant R as proposal
     participant N as notification
 
-    S->>P: fetch or receive new listings
+    S->>P: forwarded e-mail with new listings
     P->>J: JobDiscovered (event)
-    J->>J: normalize, de-duplicate, set visibility
+    J->>J: normalize, de-duplicate per workspace
     J->>M: JobPublished (event)
-    M->>M: rule-based pre-filter per workspace
+    M->>M: rule-based pre-filter (the owner's filter)
     M->>A: score (only jobs that pass the filter)
     A-->>M: fit score + reasons
     M->>N: JobMatched (event), notify if score >= workspace threshold
     Note over R: User opens the job and asks for a draft
     R->>A: draft proposal (profile + job)
     A-->>R: draft text + suggested price
-    R->>P: user approves → submit via API, or open the job on its platform
-    P-->>R: ProposalStatusChanged (event) from platform sync
+    Note over R: The user submits the approved draft on the platform
+    P-->>R: ProposalStatusChanged (event) from a forwarded e-mail
 ```
 
 ## AI cost strategy

@@ -22,12 +22,9 @@ class JobPersistenceAdapter implements JobRepository {
     }
 
     @Override
-    public Optional<Job> findByListing(Optional<WorkspaceId> owner, PlatformCode platform, String externalId) {
-        Optional<JobEntity> entity = owner.isPresent()
-                ? jobs.findByOwnerWorkspaceIdAndPlatformAndExternalId(
-                        owner.get().value(), platform.value(), externalId)
-                : jobs.findByOwnerWorkspaceIdIsNullAndPlatformAndExternalId(platform.value(), externalId);
-        return entity.map(JobEntity::toDomain);
+    public Optional<Job> findByListing(WorkspaceId owner, PlatformCode platform, String externalId) {
+        return jobs.findByOwnerWorkspaceIdAndPlatformAndExternalId(owner.value(), platform.value(), externalId)
+                .map(JobEntity::toDomain);
     }
 
     @Override
@@ -39,8 +36,8 @@ class JobPersistenceAdapter implements JobRepository {
     }
 
     /**
-     * One query per filter combination keeps every variant on its index (see V4__job.sql); the owner condition filters
-     * while the index is read in feed order.
+     * One query per filter combination keeps every variant on its index (see V16__platforms_from_email_only.sql), read
+     * in feed order.
      */
     @Override
     public List<Job> findFeed(

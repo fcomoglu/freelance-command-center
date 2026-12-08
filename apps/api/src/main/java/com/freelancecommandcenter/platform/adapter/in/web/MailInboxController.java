@@ -37,7 +37,7 @@ class MailInboxController {
 
     @Operation(
             summary = "The workspace's address for forwarded platform e-mails",
-            description = "Platforms without API access are read from their notification e-mails, forwarded here.",
+            description = "The platforms are read from their notification e-mails, forwarded here.",
             security = @SecurityRequirement(name = "bearer"))
     @GetMapping("/api/v1/mail-inbox")
     MailInboxResponse get(AuthenticatedUser caller) {

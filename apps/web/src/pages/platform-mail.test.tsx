@@ -69,7 +69,7 @@ describe('PlatformMailPage', () => {
 
     expect(
       await screen.findByText(
-        'Upwork and Fiverr cannot be read through an API, so they reach your inbox through their notification e-mails. Forward those e-mails to your personal address below.',
+        'The application never accesses your platforms: Upwork and Fiverr reach your inbox through their notification e-mails. Forward those e-mails to your personal address below.',
       ),
     ).toBeTruthy();
     expect(

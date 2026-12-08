@@ -4,7 +4,7 @@ import com.freelancecommandcenter.platform.api.JobDiscovered;
 import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Component;
 
-/** Catalogs listings after the platform sync has committed; failed deliveries stay in the outbox. */
+/** Catalogs listings after the platform module has committed them; failed deliveries stay in the outbox. */
 @Component
 class JobDiscoveredListener {
 

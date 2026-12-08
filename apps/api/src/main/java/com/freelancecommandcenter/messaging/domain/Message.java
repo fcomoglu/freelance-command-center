@@ -38,7 +38,7 @@ public record Message(UUID id, String externalId, Direction direction, Detail de
 
     /** How much of the message the inbox has (ADR 0013). */
     public enum Detail {
-        /** The whole message, read from a platform API. */
+        /** The whole message. */
         FULL,
         /** What a notification e-mail showed of it. */
         NOTICE

@@ -4,12 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
 import com.freelancecommandcenter.ApiClient;
-import com.freelancecommandcenter.FakeJobSource;
 import com.freelancecommandcenter.IntegrationTest;
+import com.freelancecommandcenter.JobDelivery;
 import com.freelancecommandcenter.platform.api.JobListing;
 import com.freelancecommandcenter.platform.api.JobListing.Budget;
 import com.freelancecommandcenter.platform.api.JobListing.BudgetType;
-import com.freelancecommandcenter.platform.application.JobSyncUseCase;
 import com.freelancecommandcenter.shared.money.Money;
 import com.freelancecommandcenter.shared.platform.PlatformCode;
 import java.net.URI;
@@ -17,51 +16,47 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-/** From a platform sync through the outbox into the catalog and out of the feed endpoint. */
+/** From the platform module's events through the outbox into the catalog and out of the feed endpoint. */
 @IntegrationTest
 class JobFeedIT {
 
-    // Later than anything else the shared test database holds, so these jobs lead the feed.
-    private static final Instant FUTURE = Instant.parse("2100-01-01T00:00:00Z");
+    private static final Instant POSTED = Instant.parse("2026-11-20T12:00:00Z");
 
     @Autowired
     private ApiClient api;
 
     @Autowired
-    private FakeJobSource platform;
-
-    @Autowired
-    private JobSyncUseCase jobSync;
+    private JobDelivery jobs;
 
     @Test
-    void syncedListingsAppearInTheFeedNewestFirstPageByPage() {
+    void deliveredListingsAppearInTheFeedOfTheirWorkspaceOnlyNewestFirstPageByPage() {
         HttpHeaders user = api.newSignedInUser();
-        String run = UUID.randomUUID().toString();
-        platform.offer(
-                listing(run + "-1", FUTURE.plusSeconds(1)),
-                listing(run + "-2", FUTURE.plusSeconds(2)),
-                listing(run + "-3", FUTURE.plusSeconds(3)));
+        HttpHeaders other = api.newSignedInUser();
 
-        jobSync.syncAll();
+        jobs.deliver(
+                api.workspaceOf(user),
+                listing("job-1", POSTED.plusSeconds(1)),
+                listing("job-2", POSTED.plusSeconds(2)),
+                listing("job-3", POSTED.plusSeconds(3)));
 
         await().atMost(Duration.ofSeconds(10))
-                .untilAsserted(() -> assertThat(titles(api.get("/api/v1/jobs?limit=3", user)))
-                        .containsExactly(run + "-3", run + "-2", run + "-1"));
+                .untilAsserted(() ->
+                        assertThat(titles(api.get("/api/v1/jobs", user))).containsExactly("job-3", "job-2", "job-1"));
+        assertThat(titles(api.get("/api/v1/jobs", other))).isEmpty();
 
         ResponseEntity<Map<String, Object>> first = api.get("/api/v1/jobs?limit=2&platform=freelancer", user);
-        assertThat(titles(first)).containsExactly(run + "-3", run + "-2");
+        assertThat(titles(first)).containsExactly("job-3", "job-2");
         assertThat(items(first).getFirst())
                 .containsEntry("platform", "freelancer")
-                .containsEntry("url", "https://www.freelancer.com/projects/" + run + "-3")
+                .containsEntry("url", "https://www.freelancer.com/projects/job-3")
                 .containsEntry("skills", List.of("Java", "Spring Boot"))
-                .containsEntry("postedAt", "2100-01-01T00:00:03Z")
+                .containsEntry("postedAt", "2026-11-20T12:00:03Z")
                 .containsEntry(
                         "budget",
                         Map.of(
@@ -76,7 +71,8 @@ class JobFeedIT {
                 "/api/v1/jobs?limit=2&platform=freelancer&cursor="
                         + first.getBody().get("nextCursor"),
                 user);
-        assertThat(titles(second)).first().isEqualTo(run + "-1");
+        assertThat(titles(second)).containsExactly("job-1");
+        assertThat(titles(api.get("/api/v1/jobs?platform=upwork", user))).isEmpty();
     }
 
     @Test

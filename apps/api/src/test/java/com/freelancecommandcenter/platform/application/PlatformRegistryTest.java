@@ -49,7 +49,7 @@ class PlatformRegistryTest {
     }
 
     private static PlatformRegistry registry(List<MailSource> sources, List<PlatformMailParser> parsers) {
-        return new PlatformRegistry(List.of(), sources, parsers, List.of(), List.of(), List.of());
+        return new PlatformRegistry(sources, parsers);
     }
 
     private static PlatformMailParser parser(PlatformCode platform) {

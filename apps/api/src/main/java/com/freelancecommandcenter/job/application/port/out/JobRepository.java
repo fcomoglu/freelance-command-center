@@ -9,13 +9,12 @@ import java.util.Optional;
 
 public interface JobRepository {
 
-    /** @param owner empty for the public job of the listing */
-    Optional<Job> findByListing(Optional<WorkspaceId> owner, PlatformCode platform, String externalId);
+    Optional<Job> findByListing(WorkspaceId owner, PlatformCode platform, String externalId);
 
     void save(Job job);
 
     /**
-     * Jobs the viewer sees (public ones and its own), newest posting first (then by id), after {@code after} when given.
+     * The viewer's jobs, newest posting first (then by id), after {@code after} when given.
      *
      * @param platform only jobs of this platform when given
      */

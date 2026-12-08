@@ -1,6 +1,6 @@
 # 14. Platform account connections through OAuth, with encrypted tokens and polling
 
-- Status: accepted
+- Status: superseded by [ADR 0018](0018-every-platform-through-forwarded-notification-emails.md)
 - Date: 2026-11-20
 
 ## Context

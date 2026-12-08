@@ -10,7 +10,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** The job feed of a workspace: public jobs and its private ones, newest posting first. */
+/** The job feed of a workspace: its jobs, newest posting first. */
 @Service
 public class JobFeedQuery {
 

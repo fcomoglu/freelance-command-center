@@ -16,7 +16,7 @@ import { describeError } from '@/problem';
 type Notification = components['schemas']['Notification'];
 
 const PAGE_SIZE = 20;
-// Notices from e-mail arrive within seconds; bid decisions with the next sync of the connected account.
+// Notifications arrive within seconds of the platform's e-mail; a short poll shows them promptly.
 const REFRESH_INTERVAL_MS = 30_000;
 const notificationsKey = ['notifications'];
 

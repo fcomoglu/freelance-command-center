@@ -128,8 +128,8 @@ class ConversationController {
             String url,
 
             @Schema(
-                    description = "Detail of the newest message: `full` from a platform API, `notice` from a"
-                            + " notification e-mail",
+                    description = "Detail of the newest message: `full` for the whole message, `notice` for what a"
+                            + " notification e-mail showed of it",
                     allowableValues = {"full", "notice"})
             String detail,
 

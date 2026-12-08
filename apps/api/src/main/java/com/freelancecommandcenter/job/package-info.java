@@ -1,6 +1,6 @@
 /**
- * The job catalog: normalized listings from all platforms, de-duplication and visibility (public for
- * official APIs, private to the receiving workspace for forwarded e-mails). Holds no per-user data.
+ * The job catalog: normalized listings from the e-mails a workspace forwards, private to that workspace, and their
+ * de-duplication. Filters and scores belong to the matching module.
  */
 @org.springframework.modulith.ApplicationModule(displayName = "Job")
 package com.freelancecommandcenter.job;
