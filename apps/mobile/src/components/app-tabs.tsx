@@ -11,9 +11,11 @@ export default function AppTabs() {
 
   return (
     <NativeTabs
-      backgroundColor={colors.background}
-      indicatorColor={colors.backgroundElement}
-      labelStyle={{ selected: { color: colors.text } }}
+      backgroundColor={colors.backgroundElement}
+      indicatorColor={colors.accentSoft}
+      iconColor={{ default: colors.textSecondary, selected: colors.accentText }}
+      labelStyle={{ default: { color: colors.textSecondary }, selected: { color: colors.accentText } }}
+      tintColor={colors.accentText}
     >
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>{t('nav.jobs')}</NativeTabs.Trigger.Label>

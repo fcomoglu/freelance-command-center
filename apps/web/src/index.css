@@ -1,7 +1,81 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/600.css';
+@import '@fontsource/space-grotesk/700.css';
+
+/*
+ * Semantic colors: screens name a role (surface, muted, accent), never a palette shade, so the light theme (indigo on
+ * white cards) and the dark theme (lime on night blue) switch together. The theme follows the system setting.
+ */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: var(--fcc-canvas);
+  --color-nav: var(--fcc-nav);
+  --color-surface: var(--fcc-surface);
+  --color-subtle: var(--fcc-subtle);
+  --color-line: var(--fcc-line);
+  --color-line-strong: var(--fcc-line-strong);
+  --color-ink: var(--fcc-ink);
+  --color-soft: var(--fcc-soft);
+  --color-muted: var(--fcc-muted);
+  --color-accent: var(--fcc-accent);
+  --color-accent-hover: var(--fcc-accent-hover);
+  --color-on-accent: var(--fcc-on-accent);
+  --color-accent-soft: var(--fcc-accent-soft);
+  --color-accent-ink: var(--fcc-accent-ink);
+  --color-money: var(--fcc-money);
+}
 
 @layer base {
+  :root {
+    color-scheme: light;
+    --fcc-canvas: #f4f5fa;
+    --fcc-nav: #ffffff;
+    --fcc-surface: #ffffff;
+    --fcc-subtle: #eef0f6;
+    --fcc-line: #e5e8f0;
+    --fcc-line-strong: #c9cedb;
+    --fcc-ink: #111827;
+    --fcc-soft: #374151;
+    --fcc-muted: #5b6275;
+    --fcc-accent: #4338ca;
+    --fcc-accent-hover: #3730a3;
+    --fcc-on-accent: #ffffff;
+    --fcc-accent-soft: #eef0ff;
+    --fcc-accent-ink: #4338ca;
+    --fcc-money: #047857;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --fcc-canvas: #0b1020;
+      --fcc-nav: #080c18;
+      --fcc-surface: #121829;
+      --fcc-subtle: #1a2238;
+      --fcc-line: #222b40;
+      --fcc-line-strong: #34405c;
+      --fcc-ink: #e7eaf2;
+      --fcc-soft: #c5cad6;
+      --fcc-muted: #8b93a7;
+      --fcc-accent: #c6f432;
+      --fcc-accent-hover: #d9ff6b;
+      --fcc-on-accent: #05070d;
+      --fcc-accent-soft: rgb(198 244 50 / 0.12);
+      --fcc-accent-ink: #c6f432;
+      --fcc-money: #c6f432;
+    }
+  }
+
   body {
-    @apply bg-gray-50 text-gray-900 antialiased dark:bg-gray-950 dark:text-gray-100;
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2 {
+    @apply font-display;
   }
 }

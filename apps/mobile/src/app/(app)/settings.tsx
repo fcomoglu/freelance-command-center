@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, StyleSheet } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { supportedLanguages } from '@fcc/i18n';
@@ -8,9 +8,11 @@ import { JobAlertsSection } from '@/components/job-alerts-section';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 export default function SettingsScreen() {
   const { t, i18n } = useTranslation();
+  const theme = useTheme();
 
   return (
     <ThemedView style={styles.container}>
@@ -30,10 +32,11 @@ export default function SettingsScreen() {
                 onPress={() => void i18n.changeLanguage(language)}
               >
                 <ThemedView
-                  type={selected ? 'backgroundSelected' : 'backgroundElement'}
-                  style={styles.option}
+                  type="backgroundElement"
+                  style={[styles.option, { borderColor: selected ? theme.accent : theme.line }]}
                 >
-                  <ThemedText>{t(`language.${language}`)}</ThemedText>
+                  <ThemedText type={selected ? 'smallBold' : 'small'}>{t(`language.${language}`)}</ThemedText>
+                  {selected && <View style={[styles.dot, { backgroundColor: theme.accent }]} />}
                 </ThemedView>
               </Pressable>
             );
@@ -50,5 +53,13 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, width: '100%', maxWidth: MaxContentWidth },
   content: { padding: Spacing.four, gap: Spacing.two },
   heading: { marginTop: Spacing.four },
-  option: { padding: Spacing.three, borderRadius: Spacing.two },
+  option: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: Spacing.three,
+    borderRadius: 14,
+    borderWidth: 1,
+  },
+  dot: { width: 10, height: 10, borderRadius: 5 },
 });

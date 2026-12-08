@@ -10,7 +10,7 @@ import { api } from '@/api';
 import { Notice } from '@/components/form';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { MaxContentWidth, Spacing } from '@/constants/theme';
+import { FontFamily, MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { describeError } from '@/problem';
 
@@ -111,10 +111,17 @@ function Chip({ label, selected, onPress }: { label: string; selected: boolean; 
       onPress={onPress}
       style={[
         styles.chip,
-        { backgroundColor: selected ? theme.backgroundSelected : theme.backgroundElement },
+        selected
+          ? { backgroundColor: theme.accent, borderColor: theme.accent }
+          : { backgroundColor: theme.backgroundElement, borderColor: theme.line },
       ]}
     >
-      <ThemedText type={selected ? 'smallBold' : 'small'}>{label}</ThemedText>
+      <ThemedText
+        type={selected ? 'smallBold' : 'small'}
+        style={{ color: selected ? theme.onAccent : theme.textSecondary }}
+      >
+        {label}
+      </ThemedText>
     </Pressable>
   );
 }
@@ -125,11 +132,10 @@ function JobCard({ job, now }: { job: Job; now: number }) {
   const theme = useTheme();
   const language = i18n.resolvedLanguage ?? 'en';
   const platformName = t(`platforms.${job.platform}`);
-  const meta = [
-    platformName,
-    formatRelativeTime(new Date(job.postedAt), new Date(now), language),
-    job.bidCount != null ? t('jobs.bids', { count: job.bidCount }) : undefined,
-  ].filter(Boolean);
+  const age = formatRelativeTime(new Date(job.postedAt), new Date(now), language);
+  const meta = [age, job.bidCount != null ? t('jobs.bids', { count: job.bidCount }) : undefined].filter(
+    Boolean,
+  );
 
   return (
     <Pressable
@@ -138,18 +144,25 @@ function JobCard({ job, now }: { job: Job; now: number }) {
       onPress={() => void Linking.openURL(job.url)}
       style={({ pressed }) => [
         styles.card,
-        { backgroundColor: theme.backgroundElement },
+        { backgroundColor: theme.backgroundElement, borderColor: theme.line },
         pressed && styles.pressed,
       ]}
     >
-      <ThemedText type="small" themeColor="textSecondary">
-        {meta.join(' · ')}
-      </ThemedText>
+      <View style={styles.metaRow}>
+        <View style={[styles.tag, { backgroundColor: theme.backgroundSelected }]}>
+          <ThemedText type="small" style={styles.tagText}>
+            {platformName}
+          </ThemedText>
+        </View>
+        <ThemedText type="small" themeColor="textSecondary" style={styles.tagText}>
+          {meta.join(' · ')}
+        </ThemedText>
+      </View>
       <ThemedText type="smallBold" style={styles.title}>
         {job.title}
       </ThemedText>
       {job.budget && (
-        <ThemedText type="smallBold" style={styles.budget}>
+        <ThemedText type="smallBold" themeColor="money" style={styles.budget}>
           {formatBudget(job.budget, language, t)}
         </ThemedText>
       )}
@@ -173,9 +186,12 @@ const styles = StyleSheet.create({
   list: { padding: Spacing.three, gap: Spacing.three },
   header: { gap: Spacing.three },
   chips: { gap: Spacing.two },
-  chip: { borderRadius: 999, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
-  card: { borderRadius: Spacing.three, padding: Spacing.three, gap: Spacing.one },
-  title: { fontSize: 16, lineHeight: 22 },
-  budget: { color: '#16a34a' },
+  chip: { borderRadius: 999, borderWidth: 1, paddingHorizontal: Spacing.three, paddingVertical: Spacing.two },
+  card: { borderRadius: 18, borderWidth: 1, padding: Spacing.three, gap: Spacing.two },
+  metaRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.two },
+  tag: { borderRadius: 999, paddingHorizontal: Spacing.two, paddingVertical: Spacing.half },
+  tagText: { fontSize: 12, lineHeight: 16 },
+  title: { fontSize: 17, lineHeight: 23 },
+  budget: { fontFamily: FontFamily.display, fontSize: 16 },
   pressed: { opacity: 0.7 },
 });

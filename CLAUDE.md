@@ -119,9 +119,12 @@ Other notes:
 - i18n with i18next / react-i18next; resources from `packages/i18n`. Language detection: user setting → device/browser
   language → `en`.
 - Web: TanStack Router with code-based routes and guards in `src/router.tsx`; screens in `src/pages/` export only
-  components (fast refresh). Tailwind CSS v4; shared primitives in `src/components/ui.tsx`. Vite proxies `/api` to
+  components (fast refresh). Tailwind CSS v4; shared primitives in `src/components/ui.tsx`. Colors are named by role (`bg-surface`,
+  `text-muted`, `bg-accent`) from the theme in `src/index.css`, which switches the light (indigo) and dark (lime)
+  palettes with the system setting; screens do not use palette shades, except red, green and amber for status. Vite proxies `/api` to
   the local API, so the web app and the API share one origin and the refresh token stays in its HttpOnly cookie.
-- Mobile: Expo + Expo Router; secure token storage with `expo-secure-store`.
+- Mobile: Expo + Expo Router; secure token storage with `expo-secure-store`. Colors come from the same palettes in
+  `src/constants/theme.ts` (through `useTheme`), fonts (Inter, Space Grotesk) from `FontFamily`.
 
 ## Conventions
 
@@ -170,7 +173,7 @@ locally and for integration tests; integration tests are skipped when Docker is 
 | Task | Command (from the repository root unless noted) |
 |---|---|
 | Install TypeScript dependencies | `npm install` |
-| API: build + format check + all tests | `cd apps/api && ./mvnw verify` (`mvnw.cmd` in PowerShell/cmd) |
+| API: build + format check + all tests | `cd apps/api && ./mvnw verify` (`.\mvnw.cmd` in PowerShell, `mvnw.cmd` in cmd) |
 | API: unit tests only | `cd apps/api && ./mvnw test` |
 | API: auto-format Java | `cd apps/api && ./mvnw spotless:apply` |
 | API: run locally (starts `infra/compose.yaml`) | `cd apps/api && ./mvnw spring-boot:run` |

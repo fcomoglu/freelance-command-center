@@ -1,5 +1,5 @@
 import type { components } from '@fcc/api-client';
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 
 import { api } from '@/api';
@@ -39,7 +39,9 @@ describe('JobsScreen', () => {
     await renderScreen(<JobsScreen />);
 
     expect(await screen.findByText('Spring Boot REST API')).toBeOnTheScreen();
-    expect(screen.getByText('Freelancer.com · 2 hours ago · 12 bids')).toBeOnTheScreen();
+    const card = screen.getByRole('link');
+    expect(within(card).getByText('Freelancer.com')).toBeOnTheScreen();
+    expect(screen.getByText('2 hours ago · 12 bids')).toBeOnTheScreen();
     expect(screen.getByText('$25/hr')).toBeOnTheScreen();
     expect(screen.getByText('Java · Spring Boot')).toBeOnTheScreen();
   });

@@ -31,7 +31,7 @@ export function VerifyEmailPage() {
       {!token ? (
         <Alert tone="error">{t('errors.identity.invalid_token')}</Alert>
       ) : verification.isPending ? (
-        <p className="text-sm text-gray-600 dark:text-gray-400">{t('auth.verifyEmail.verifying')}</p>
+        <p className="text-sm text-muted">{t('auth.verifyEmail.verifying')}</p>
       ) : verification.isError ? (
         <Alert tone="error">{describeError(verification.error, t).message}</Alert>
       ) : (

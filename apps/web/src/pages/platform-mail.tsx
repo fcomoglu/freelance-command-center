@@ -19,7 +19,7 @@ const mailsKey = ['inbound-mails'];
 const statusTones: Record<InboundMail['status'], string> = {
   processed: 'bg-green-50 text-green-800 dark:bg-green-950 dark:text-green-200',
   unrecognized: 'bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-200',
-  unknown_sender: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300',
+  unknown_sender: 'bg-subtle text-soft',
 };
 
 function useMailInbox() {
@@ -36,10 +36,10 @@ export function PlatformMailPage() {
   const platforms = inbox.data?.platforms.map(({ platform }) => t(`platforms.${platform}`));
 
   return (
-    <section className="mx-auto flex max-w-3xl flex-col gap-4">
-      <h1 className="text-2xl font-semibold">{t('platformMail.title')}</h1>
+    <section className="mx-auto flex max-w-4xl flex-col gap-6">
+      <h1 className="text-3xl font-semibold tracking-tight">{t('platformMail.title')}</h1>
       {platforms && (
-        <p className="text-sm text-gray-600 dark:text-gray-400">
+        <p className="text-sm text-muted">
           {t('platformMail.intro', { platforms: formatList(platforms, language) })}
         </p>
       )}
@@ -70,19 +70,19 @@ function InboxAddress() {
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
+    <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5">
       <h2 className="text-sm font-medium">{t('platformMail.address')}</h2>
       {inbox.data && (
         <>
           <div className="flex flex-wrap items-center gap-2">
-            <code className="rounded bg-gray-100 px-3 py-2 text-sm break-all dark:bg-gray-800">
+            <code className="rounded-xl bg-subtle px-3 py-2 font-mono text-sm break-all">
               {inbox.data.address}
             </code>
             <Button variant="secondary" onClick={() => void copy(inbox.data.address)}>
               {copied ? t('platformMail.copied') : t('platformMail.copy')}
             </Button>
           </div>
-          <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm text-gray-600 dark:text-gray-400">
+          <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm text-muted">
             <li>{t('platformMail.steps.rule')}</li>
             <li>
               {t('platformMail.steps.senders', {
@@ -97,8 +97,8 @@ function InboxAddress() {
         </>
       )}
       {error && <Alert tone="error">{describeError(error, t).message}</Alert>}
-      <div className="flex flex-col gap-1 border-t border-gray-200 pt-4 dark:border-gray-800">
-        <p className="text-xs text-gray-500 dark:text-gray-400">{t('platformMail.renewHint')}</p>
+      <div className="flex flex-col gap-1 border-t border-line pt-4">
+        <p className="text-xs text-muted">{t('platformMail.renewHint')}</p>
         <Button
           variant="secondary"
           loading={renew.isPending}
@@ -136,16 +136,16 @@ function RecentMails() {
       <h2 className="text-lg font-semibold">{t('platformMail.recent')}</h2>
       {mails.isError && <Alert tone="error">{describeError(mails.error, t).message}</Alert>}
       {mails.isSuccess && items.length === 0 && <Alert tone="info">{t('platformMail.empty')}</Alert>}
-      <ul className="flex flex-col divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900">
+      <ul className="flex flex-col divide-y divide-line rounded-2xl border border-line bg-surface">
         {items.map((mail) => (
           <li key={mail.id} className="flex flex-col gap-1 px-4 py-3">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
               {mail.platform && (
-                <span className="rounded bg-gray-100 px-2 py-0.5 font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                <span className="rounded-full bg-subtle px-2.5 py-0.5 font-medium text-soft">
                   {t(`platforms.${mail.platform}`)}
                 </span>
               )}
-              <span className={`rounded px-2 py-0.5 font-medium ${statusTones[mail.status]}`}>
+              <span className={`rounded-full px-2.5 py-0.5 font-medium ${statusTones[mail.status]}`}>
                 {t(`platformMail.status.${mail.status}`)}
               </span>
               <time dateTime={mail.receivedAt}>

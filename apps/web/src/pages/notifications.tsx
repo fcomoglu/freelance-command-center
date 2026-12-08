@@ -38,21 +38,21 @@ export function NotificationsPage() {
   const items = notifications.data?.pages.flatMap((page) => page.items) ?? [];
 
   return (
-    <section className="mx-auto flex max-w-3xl flex-col gap-4">
+    <section className="mx-auto flex max-w-4xl flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{t('notifications.title')}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">{t('notifications.title')}</h1>
         {items.some((notification) => !notification.read) && (
           <Button variant="secondary" loading={markAllRead.isPending} onClick={() => markAllRead.mutate()}>
             {t('notifications.markAllRead')}
           </Button>
         )}
       </div>
-      <p className="text-sm text-gray-600 dark:text-gray-400">{t('notifications.intro')}</p>
+      <p className="text-sm text-muted">{t('notifications.intro')}</p>
       {notifications.isError && <Alert tone="error">{describeError(notifications.error, t).message}</Alert>}
       {markAllRead.isError && <Alert tone="error">{describeError(markAllRead.error, t).message}</Alert>}
       {notifications.isSuccess && items.length === 0 && <Alert tone="info">{t('notifications.empty')}</Alert>}
       {items.length > 0 && (
-        <ul className="flex flex-col divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900">
+        <ul className="flex flex-col divide-y divide-line rounded-2xl border border-line bg-surface">
           {items.map((notification) => (
             <NotificationRow
               key={notification.id}
@@ -97,27 +97,21 @@ function NotificationRow({ notification, now }: { notification: Notification; no
 
   return (
     <li className="flex flex-col gap-2 px-4 py-3">
-      <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
-        <span className="rounded bg-gray-100 px-2 py-0.5 font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300">
-          {platform}
-        </span>
+      <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+        <span className="rounded-full bg-subtle px-2.5 py-0.5 font-medium text-soft">{platform}</span>
         {notice && <span>{t('notifications.kind.notice')}</span>}
         <time dateTime={notification.occurredAt}>
           {formatRelativeTime(new Date(notification.occurredAt), new Date(now), language)}
         </time>
         {!notification.read && (
-          <span className="rounded-full bg-blue-600 px-2 py-0.5 font-medium text-white dark:bg-blue-500">
+          <span className="rounded-full bg-accent px-2 py-0.5 font-semibold text-on-accent">
             {t('notifications.new')}
           </span>
         )}
       </span>
       <span className={`text-sm ${notification.read ? 'font-medium' : 'font-semibold'}`}>{heading}</span>
-      {!notice && notification.title && (
-        <span className="text-sm text-gray-700 dark:text-gray-300">{notification.title}</span>
-      )}
-      {notification.body && (
-        <p className="text-sm break-words text-gray-600 dark:text-gray-400">{notification.body}</p>
-      )}
+      {!notice && notification.title && <span className="text-sm text-soft">{notification.title}</span>}
+      {notification.body && <p className="text-sm break-words text-muted">{notification.body}</p>}
       <div className="flex flex-wrap items-center gap-3">
         <a
           href={notification.url}
@@ -126,7 +120,7 @@ function NotificationRow({ notification, now }: { notification: Notification; no
           onClick={() => {
             if (!notification.read) markRead.mutate();
           }}
-          className="text-sm font-medium text-blue-600 hover:underline dark:text-blue-400"
+          className="text-sm font-medium text-accent-ink hover:underline"
         >
           {t('notifications.openOn', { platform })}
         </a>

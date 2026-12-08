@@ -5,12 +5,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { api } from '../api';
-import { Alert, Button } from '../components/ui';
+import { Alert, Button, cardClass, PageHeader, Segmented, Tag } from '../components/ui';
 import { describeError } from '../problem';
 
 type Job = components['schemas']['Job'];
 
 const PAGE_SIZE = 20;
+const ALL = 'all' as const;
 // Jobs arrive with the platforms' alert e-mails, which come in batches; polling more often would rarely find more.
 const REFRESH_INTERVAL_MS = 60_000;
 
@@ -35,25 +36,18 @@ export function JobsPage() {
   const jobs = feed.data?.pages.flatMap((page) => page.items) ?? [];
 
   return (
-    <section className="mx-auto flex max-w-3xl flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{t('jobs.title')}</h1>
-        <label className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
-          {t('jobs.platformFilter')}
-          <select
-            value={platform ?? ''}
-            onChange={(event) => setPlatform((event.target.value || undefined) as Platform | undefined)}
-            className="rounded-md border border-gray-300 bg-white px-2 py-1 text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
-          >
-            <option value="">{t('jobs.allPlatforms')}</option>
-            {platforms.map((code) => (
-              <option key={code} value={code}>
-                {t(`platforms.${code}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+    <section className="mx-auto flex max-w-4xl flex-col gap-6">
+      <PageHeader title={t('jobs.title')}>
+        <Segmented
+          label={t('jobs.platformFilter')}
+          value={platform ?? ALL}
+          options={[
+            { value: ALL, label: t('jobs.allPlatforms') },
+            ...platforms.map((code) => ({ value: code, label: t(`platforms.${code}`) })),
+          ]}
+          onChange={(value) => setPlatform(value === ALL ? undefined : value)}
+        />
+      </PageHeader>
 
       {feed.isError && <Alert tone="error">{describeError(feed.error, t).message}</Alert>}
       {feed.isSuccess && jobs.length === 0 && <Alert tone="info">{t('jobs.empty')}</Alert>}
@@ -87,45 +81,42 @@ function JobCard({ job, now }: { job: Job; now: number }) {
   const platformName = t(`platforms.${job.platform}`);
 
   return (
-    <article className="flex flex-col gap-2 rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
-        <span className="rounded bg-gray-100 px-2 py-0.5 font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300">
-          {platformName}
-        </span>
+    <article className={`${cardClass} flex flex-col gap-3 p-5 transition-colors hover:border-line-strong`}>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+        <Tag>{platformName}</Tag>
         <time dateTime={job.postedAt}>
           {formatRelativeTime(new Date(job.postedAt), new Date(now), language)}
         </time>
         {job.bidCount != null && <span>{t('jobs.bids', { count: job.bidCount })}</span>}
       </div>
-      <h2 className="text-base font-semibold">
-        <a
-          href={job.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          title={t('jobs.openOn', { platform: platformName })}
-          className="hover:underline"
-        >
-          {job.title}
-        </a>
-      </h2>
-      {job.budget && (
-        <p className="text-sm font-medium text-green-700 dark:text-green-400">
-          {formatBudget(job.budget, language, t)}
-        </p>
-      )}
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 className="font-sans text-lg leading-snug font-semibold">
+          <a
+            href={job.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={t('jobs.openOn', { platform: platformName })}
+            className="hover:text-accent-ink"
+          >
+            {job.title}
+          </a>
+        </h2>
+        {job.budget && (
+          <p className="font-display text-base font-semibold whitespace-nowrap text-money">
+            {formatBudget(job.budget, language, t)}
+          </p>
+        )}
+      </div>
       {job.description && (
-        <p className="line-clamp-3 text-sm whitespace-pre-line text-gray-700 dark:text-gray-300">
+        <p className="line-clamp-3 text-sm leading-relaxed whitespace-pre-line text-soft">
           {job.description}
         </p>
       )}
       {job.skills.length > 0 && (
         <ul className="flex flex-wrap gap-1.5">
           {job.skills.map((skill) => (
-            <li
-              key={skill}
-              className="rounded-full border border-gray-200 px-2 py-0.5 text-xs text-gray-600 dark:border-gray-700 dark:text-gray-400"
-            >
-              {skill}
+            <li key={skill}>
+              <Tag>{skill}</Tag>
             </li>
           ))}
         </ul>

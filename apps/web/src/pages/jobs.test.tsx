@@ -64,7 +64,9 @@ describe('JobsPage', () => {
     await renderScreen(<JobsPage />);
     await screen.findByText('Spring Boot REST API');
 
-    await userEvent.selectOptions(screen.getByLabelText('Platform'), 'upwork');
+    await userEvent.click(
+      within(screen.getByRole('group', { name: 'Platform' })).getByRole('button', { name: 'Upwork' }),
+    );
 
     await vi.waitFor(() =>
       expect(api.GET).toHaveBeenLastCalledWith(

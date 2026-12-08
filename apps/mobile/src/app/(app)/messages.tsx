@@ -127,7 +127,7 @@ function ConversationCard({
       onPress={onPress}
       style={({ pressed }) => [
         styles.card,
-        { backgroundColor: theme.backgroundElement },
+        { backgroundColor: theme.backgroundElement, borderColor: theme.line },
         pressed && styles.pressed,
       ]}
     >
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
   content: { flex: 1, width: '100%', maxWidth: MaxContentWidth },
   list: { padding: Spacing.three, gap: Spacing.three },
   header: { gap: Spacing.three },
-  card: { borderRadius: Spacing.three, padding: Spacing.three, gap: Spacing.one },
+  card: { borderRadius: 18, borderWidth: 1, padding: Spacing.three, gap: Spacing.one },
   counterpart: { fontSize: 16, lineHeight: 22 },
   pressed: { opacity: 0.7 },
 });
