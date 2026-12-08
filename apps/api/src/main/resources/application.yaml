@@ -74,11 +74,6 @@ fcc:
       access-token: ${FREELANCER_ACCESS_TOKEN:}
       client-id: ${FREELANCER_CLIENT_ID:}
       client-secret: ${FREELANCER_CLIENT_SECRET:}
-    upwork:
-      client-id: ${UPWORK_CLIENT_ID:}
-      client-secret: ${UPWORK_CLIENT_SECRET:}
-      refresh-token: ${UPWORK_REFRESH_TOKEN:}
-      account-connections: ${UPWORK_ACCOUNT_CONNECTIONS:false}
     mail:
       inbound-domain: ${INBOUND_MAIL_DOMAIN:inbound.localhost}
       webhook-secret: ${INBOUND_MAIL_SECRET:}

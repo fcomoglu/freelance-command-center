@@ -111,7 +111,8 @@ class ReceiveMailUseCaseTest {
                 new SingleInbox(),
                 new InMemoryMails(),
                 raw -> message,
-                new PlatformRegistry(List.of(), List.of(parsers), List.of(), List.of(), List.of()),
+                new PlatformRegistry(
+                        List.of(), List.of(TestMailSource.ARC_DEV), List.of(parsers), List.of(), List.of(), List.of()),
                 events::add,
                 new PlatformProperties(
                         new PlatformProperties.JobSync(

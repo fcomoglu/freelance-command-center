@@ -296,7 +296,7 @@ export interface paths {
         };
         /**
          * The workspace's address for forwarded platform e-mails
-         * @description Fiverr, Bionluk and Arc.dev are read from their notification e-mails, forwarded here.
+         * @description Platforms without API access are read from their notification e-mails, forwarded here.
          */
         get: operations["get_1"];
         put?: never;
@@ -578,6 +578,14 @@ export interface components {
         };
         MailInbox: {
             address: string;
+            /** @description The platforms whose e-mails forwarded to the address are read */
+            platforms: components["schemas"]["MailPlatform"][];
+        };
+        MailPlatform: {
+            /** @enum {string} */
+            platform: "freelancer" | "upwork" | "fiverr" | "bionluk" | "arc_dev";
+            /** @description The domains the platform sends its e-mails from; their subdomains count too */
+            senderDomains: string[];
         };
         MeResponse: {
             email: string;

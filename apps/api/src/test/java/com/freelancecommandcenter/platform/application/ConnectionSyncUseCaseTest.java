@@ -52,7 +52,8 @@ class ConnectionSyncUseCaseTest {
     private final StubTracker tracker = new StubTracker();
     private final InMemoryProposalStatuses proposalStatuses = new InMemoryProposalStatuses();
     private final ConnectionSyncUseCase connectionSync = new ConnectionSyncUseCase(
-            new PlatformRegistry(List.of(), List.of(), List.of(connector), List.of(source), List.of(tracker)),
+            new PlatformRegistry(
+                    List.of(), List.of(), List.of(), List.of(connector), List.of(source), List.of(tracker)),
             connections,
             proposalStatuses,
             events::add,

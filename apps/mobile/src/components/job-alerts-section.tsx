@@ -1,4 +1,4 @@
-import { type components, unwrap } from '@fcc/api-client';
+import { type components, type Platform, platforms, unwrap } from '@fcc/api-client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,9 +13,7 @@ import { describeError } from '@/problem';
 import { disablePush, enablePush, pushEnabled, type PushResult } from '@/push';
 
 type JobFilter = components['schemas']['JobFilter'];
-type Platform = JobFilter['platforms'][number];
 
-const platforms: Platform[] = ['freelancer', 'upwork', 'fiverr', 'bionluk', 'arc_dev'];
 const MAX_KEYWORDS = 20;
 const MAX_KEYWORD_LENGTH = 50;
 const filterKey = ['job-filter'];

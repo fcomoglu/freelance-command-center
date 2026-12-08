@@ -43,7 +43,7 @@ public class ConnectionSyncUseCase {
 
     /**
      * Renew this long before expiry, so a token never runs out between two reads; short enough for access tokens that
-     * live only a day (Upwork).
+     * live only a day.
      */
     static final Duration TOKEN_RENEWAL_MARGIN = Duration.ofMinutes(10);
 

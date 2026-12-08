@@ -42,6 +42,12 @@ export function formatRelativeTime(date: Date, now: Date, language: string): str
   return format.format(0, 'minute');
 }
 
+/** `Upwork, Fiverr, and Arc.dev`; joined with commas where the runtime has no `Intl.ListFormat`. */
+export function formatList(items: string[], language: string): string {
+  if (typeof Intl.ListFormat !== 'function') return items.join(', ');
+  return new Intl.ListFormat(language, { type: 'conjunction' }).format(items);
+}
+
 /** The API's job budget: a fixed price or an hourly rate, as a range when `maximum` is set. */
 export interface BudgetValue {
   type: 'fixed' | 'hourly';

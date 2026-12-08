@@ -542,7 +542,7 @@
     },
     "/api/v1/mail-inbox" : {
       "get" : {
-        "description" : "Fiverr, Bionluk and Arc.dev are read from their notification e-mails, forwarded here.",
+        "description" : "Platforms without API access are read from their notification e-mails, forwarded here.",
         "operationId" : "get_1",
         "responses" : {
           "200" : {
@@ -1051,9 +1051,33 @@
         "properties" : {
           "address" : {
             "type" : "string"
+          },
+          "platforms" : {
+            "type" : "array",
+            "description" : "The platforms whose e-mails forwarded to the address are read",
+            "items" : {
+              "$ref" : "#/components/schemas/MailPlatform"
+            }
           }
         },
-        "required" : [ "address" ]
+        "required" : [ "address", "platforms" ]
+      },
+      "MailPlatform" : {
+        "type" : "object",
+        "properties" : {
+          "platform" : {
+            "type" : "string",
+            "enum" : [ "freelancer", "upwork", "fiverr", "bionluk", "arc_dev" ]
+          },
+          "senderDomains" : {
+            "type" : "array",
+            "description" : "The domains the platform sends its e-mails from; their subdomains count too",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        },
+        "required" : [ "platform", "senderDomains" ]
       },
       "MeResponse" : {
         "type" : "object",

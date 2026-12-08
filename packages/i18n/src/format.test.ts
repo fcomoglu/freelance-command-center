@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatBudget, formatMoney, formatRelativeTime } from './format';
+import { formatBudget, formatList, formatMoney, formatRelativeTime } from './format';
 
 // Intl separates amount and symbol with a no-break space where the locale puts one.
 const nbsp = ' ';
@@ -32,6 +32,14 @@ describe('formatRelativeTime', () => {
   it('speaks the requested language', () => {
     expect(formatRelativeTime(ago(5 * 60), now, 'tr')).toBe('5 dakika önce');
     expect(formatRelativeTime(ago(26 * 3600), now, 'tr')).toBe('dün');
+  });
+});
+
+describe('formatList', () => {
+  it('joins the items the way the language does', () => {
+    expect(formatList(['Upwork', 'Fiverr', 'Arc.dev'], 'en')).toBe('Upwork, Fiverr, and Arc.dev');
+    expect(formatList(['Upwork', 'Fiverr', 'Arc.dev'], 'tr')).toBe('Upwork, Fiverr ve Arc.dev');
+    expect(formatList(['arc.dev'], 'en')).toBe('arc.dev');
   });
 });
 

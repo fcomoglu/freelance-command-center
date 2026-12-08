@@ -63,6 +63,30 @@ class InboundMailIT {
     }
 
     @Test
+    void theInboxNamesThePlatformsItReadsAndTheDomainsTheySendFrom() {
+        HttpHeaders user = api.newSignedInUser();
+
+        Map<String, Object> inbox = api.get("/api/v1/mail-inbox", user).getBody();
+
+        assertThat(inbox)
+                .containsEntry(
+                        "platforms",
+                        List.of(
+                                Map.of("platform", "upwork", "senderDomains", List.of("upwork.com")),
+                                Map.of("platform", "fiverr", "senderDomains", List.of("fiverr.com")),
+                                Map.of("platform", "bionluk", "senderDomains", List.of("bionluk.com")),
+                                Map.of("platform", "arc_dev", "senderDomains", List.of("arc.dev"))));
+
+        deliver(
+                (String) inbox.get("address"),
+                mail("Upwork <donotreply@upwork.com>", "New message", "<u-" + UUID.randomUUID() + ">"));
+
+        List<Map<String, Object>> mails = items(api.get("/api/v1/inbound-mails", user));
+        assertThat(mails).hasSize(1);
+        assertThat(mails.getFirst()).containsEntry("platform", "upwork").containsEntry("status", "unrecognized");
+    }
+
+    @Test
     void aJobInAForwardedMailReachesOnlyTheFeedAndPhonesOfTheWorkspaceThatForwardedIt() {
         HttpHeaders owner = api.newSignedInUser();
         HttpHeaders bystander = api.newSignedInUser();
