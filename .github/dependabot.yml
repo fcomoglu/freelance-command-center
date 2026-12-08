@@ -1,13 +1,23 @@
 version: 2
+# Minor and patch updates arrive as one pull request per ecosystem; a major update gets its own, because it needs a
+# review of its own.
 updates:
   - package-ecosystem: maven
     directory: /apps/api
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
     ignore:
       # Expo pins compatible versions (React included, which web shares as one copy);
       # upgrade with `npx expo install --fix` instead.
@@ -28,6 +38,10 @@ updates:
     directory: /infra
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
     ignore:
       # A major PostgreSQL version cannot open the previous major's data directory; it needs a planned migration.
       - dependency-name: 'postgres'
@@ -36,3 +50,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      minor-and-patch:
+        patterns: ['*']
+        update-types: ['minor', 'patch']
