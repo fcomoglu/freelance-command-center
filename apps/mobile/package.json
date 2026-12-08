@@ -7,7 +7,7 @@
     "@fcc/api-client": "*",
     "@fcc/i18n": "*",
     "@tanstack/react-query": "^5.108.4",
-    "@testing-library/react-native": "^14.1.0",
+    "@testing-library/react-native": "^14.1.1",
     "@types/jest": "30.0.0",
     "expo": "~58.1.1",
     "expo-constants": "~58.0.16",
