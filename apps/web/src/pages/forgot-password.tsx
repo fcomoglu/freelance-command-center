@@ -29,7 +29,7 @@ export function ForgotPasswordPage() {
             request.mutate();
           }}
         >
-          <p className="text-sm text-gray-600 dark:text-gray-400">{t('auth.forgotPassword.intro')}</p>
+          <p className="text-sm text-muted">{t('auth.forgotPassword.intro')}</p>
           {error && <Alert tone="error">{error.message}</Alert>}
           <TextField
             label={t('auth.fields.email')}

@@ -2,10 +2,9 @@ import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { FontFamily, Spacing } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useTheme } from '@/hooks/use-theme';
-
-const ACCENT = '#2563eb';
 
 type TextFieldProps = TextInputProps & { label: string; hint?: string; error?: string };
 
@@ -22,14 +21,14 @@ export function TextField({ label, hint, error, style, ...input }: TextFieldProp
           {
             color: theme.text,
             backgroundColor: theme.backgroundElement,
-            borderColor: error ? '#dc2626' : theme.backgroundSelected,
+            borderColor: error ? theme.danger : theme.lineStrong,
           },
           style,
         ]}
         {...input}
       />
       {error ? (
-        <ThemedText type="small" style={styles.error}>
+        <ThemedText type="small" themeColor="danger">
           {error}
         </ThemedText>
       ) : hint ? (
@@ -59,14 +58,16 @@ export function Button({ title, onPress, loading = false, variant = 'primary' }:
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        primary ? { backgroundColor: ACCENT } : { backgroundColor: theme.backgroundElement },
+        primary
+          ? { backgroundColor: theme.accent }
+          : { backgroundColor: theme.backgroundElement, borderColor: theme.lineStrong, borderWidth: 1 },
         (pressed || loading) && styles.dimmed,
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={primary ? '#ffffff' : theme.text} />
+        <ActivityIndicator color={primary ? theme.onAccent : theme.text} />
       ) : (
-        <ThemedText type="smallBold" style={primary && styles.primaryText}>
+        <ThemedText type="smallBold" style={primary && { color: theme.onAccent }}>
           {title}
         </ThemedText>
       )}
@@ -75,13 +76,21 @@ export function Button({ title, onPress, loading = false, variant = 'primary' }:
 }
 
 const noticeColors = {
-  error: { backgroundColor: '#fef2f2', color: '#991b1b' },
-  success: { backgroundColor: '#f0fdf4', color: '#166534' },
-  info: { backgroundColor: '#eff6ff', color: '#1e40af' },
+  light: {
+    error: { backgroundColor: '#FEF2F2', color: '#991B1B' },
+    success: { backgroundColor: '#F0FDF4', color: '#166534' },
+  },
+  dark: {
+    error: { backgroundColor: '#3B0F14', color: '#FECACA' },
+    success: { backgroundColor: '#0D2B1C', color: '#BBF7D0' },
+  },
 };
 
-export function Notice({ tone, children }: { tone: keyof typeof noticeColors; children: ReactNode }) {
-  const { backgroundColor, color } = noticeColors[tone];
+export function Notice({ tone, children }: { tone: 'error' | 'success' | 'info'; children: ReactNode }) {
+  const theme = useTheme();
+  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
+  const { backgroundColor, color } =
+    tone === 'info' ? { backgroundColor: theme.accentSoft, color: theme.text } : noticeColors[scheme][tone];
   return (
     <View
       accessibilityRole={tone === 'error' ? 'alert' : 'summary'}
@@ -98,20 +107,19 @@ const styles = StyleSheet.create({
   field: { gap: Spacing.one },
   input: {
     borderWidth: 1,
-    borderRadius: Spacing.two,
+    borderRadius: 12,
     paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
+    paddingVertical: 10,
+    fontFamily: FontFamily.regular,
     fontSize: 16,
   },
-  error: { color: '#dc2626' },
   button: {
-    minHeight: 44,
+    minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: Spacing.two,
+    borderRadius: 14,
     paddingHorizontal: Spacing.three,
   },
-  primaryText: { color: '#ffffff' },
   dimmed: { opacity: 0.7 },
-  notice: { borderRadius: Spacing.two, padding: Spacing.three },
+  notice: { borderRadius: 14, padding: Spacing.three },
 });

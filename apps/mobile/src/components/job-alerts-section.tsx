@@ -138,9 +138,11 @@ function JobFilterForm({ initial }: { initial: JobFilter }) {
                 setKeywords(keywords.filter((k) => k !== keyword));
                 save.reset();
               }}
-              style={[styles.chip, { backgroundColor: theme.backgroundSelected }]}
+              style={[styles.chip, { backgroundColor: theme.accentSoft }]}
             >
-              <ThemedText type="small">{keyword} ×</ThemedText>
+              <ThemedText type="smallBold" themeColor="accentText">
+                {keyword} ×
+              </ThemedText>
             </Pressable>
           ))}
         </View>
@@ -154,6 +156,8 @@ function JobFilterForm({ initial }: { initial: JobFilter }) {
             accessibilityLabel={t(`platforms.${code}`)}
             value={selected.includes(code)}
             onValueChange={() => togglePlatform(code)}
+            trackColor={{ true: theme.accent, false: theme.lineStrong }}
+            thumbColor={theme.backgroundElement}
           />
         </View>
       ))}
@@ -169,6 +173,6 @@ const styles = StyleSheet.create({
   section: { gap: Spacing.two },
   group: { gap: Spacing.two },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.one },
-  chip: { borderRadius: 999, paddingHorizontal: Spacing.two, paddingVertical: Spacing.one },
+  chip: { borderRadius: 999, paddingHorizontal: Spacing.three, paddingVertical: Spacing.one },
   platform: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
 });

@@ -17,17 +17,21 @@ export function Button({
 }: ButtonProps) {
   const look =
     variant === 'primary'
-      ? 'bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400'
-      : 'border border-gray-300 bg-white text-gray-900 hover:bg-gray-100 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:hover:bg-gray-800';
+      ? 'bg-accent text-on-accent hover:bg-accent-hover'
+      : 'border border-line-strong bg-surface text-ink hover:bg-subtle';
   return (
     <button
       disabled={disabled || loading}
       aria-busy={loading}
-      className={`inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-60 ${look} ${className}`}
+      className={`inline-flex min-h-10 items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60 ${look} ${className}`}
       {...rest}
     />
   );
 }
+
+/** The look of a link that acts as a primary button, such as "Open on the platform". */
+export const primaryLinkClass =
+  'inline-flex min-h-10 items-center justify-center rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover';
 
 type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
@@ -39,7 +43,7 @@ export function TextField({ label, hint, error, ...input }: TextFieldProps) {
   const id = useId();
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>
@@ -47,7 +51,7 @@ export function TextField({ label, hint, error, ...input }: TextFieldProps) {
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
-        className="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/30 aria-invalid:border-red-600 dark:border-gray-700 dark:bg-gray-900"
+        className="min-h-10 rounded-xl border border-line-strong bg-surface px-3 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/30 aria-invalid:border-red-600"
         {...input}
       />
       {error ? (
@@ -55,7 +59,7 @@ export function TextField({ label, hint, error, ...input }: TextFieldProps) {
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="text-sm text-gray-500 dark:text-gray-400">
+        <p id={`${id}-hint`} className="text-sm text-muted">
           {hint}
         </p>
       ) : null}
@@ -63,22 +67,93 @@ export function TextField({ label, hint, error, ...input }: TextFieldProps) {
   );
 }
 
+/** A select with the field look; the label is the caller's. */
+export const selectClass =
+  'min-h-10 rounded-xl border border-line-strong bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/30';
+
 const alertTones = {
   error: 'border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200',
   success:
     'border-green-200 bg-green-50 text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-200',
-  info: 'border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-200',
+  info: 'border-line bg-accent-soft text-ink',
 };
 
 export function Alert({ tone, children }: { tone: keyof typeof alertTones; children: ReactNode }) {
   return (
     <div
       role={tone === 'error' ? 'alert' : 'status'}
-      className={`rounded-md border px-3 py-2 text-sm ${alertTones[tone]}`}
+      className={`rounded-xl border px-4 py-3 text-sm ${alertTones[tone]}`}
     >
       {children}
     </div>
   );
 }
 
-export const linkClass = 'font-medium text-blue-600 hover:underline dark:text-blue-400';
+/** The panel every list item and form sits on. */
+export const cardClass = 'rounded-2xl border border-line bg-surface';
+
+/** A small label such as a platform name or a skill. */
+export function Tag({ children, tone = 'plain' }: { children: ReactNode; tone?: 'plain' | 'accent' }) {
+  const look = tone === 'accent' ? 'bg-accent-soft text-accent-ink font-semibold' : 'bg-subtle text-soft';
+  return <span className={`rounded-full px-2.5 py-0.5 text-xs ${look}`}>{children}</span>;
+}
+
+/** A screen's title, with an optional line under it and actions on the right. */
+export function PageHeader({
+  title,
+  subtitle,
+  children,
+}: {
+  title: string;
+  subtitle?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+        {subtitle && <p className="text-sm text-muted">{subtitle}</p>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Pill buttons that pick one value, such as a platform filter. Each option is a toggle button with `aria-pressed`,
+ * named by `label` as a group.
+ */
+export function Segmented<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: readonly { value: T; label: string }[];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap gap-1 rounded-2xl bg-subtle p-1">
+      {options.map((option) => {
+        const selected = option.value === value;
+        return (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={selected}
+            onClick={() => onChange(option.value)}
+            className={`min-h-9 rounded-xl px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-accent ${
+              selected ? 'bg-surface font-semibold text-ink shadow-sm' : 'text-muted hover:text-ink'
+            }`}
+          >
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export const linkClass = 'font-medium text-accent-ink hover:underline';

@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { api } from '../api';
-import { Alert, Button } from '../components/ui';
+import { Alert, Button, primaryLinkClass } from '../components/ui';
 import { describeError } from '../problem';
 
 type Conversation = components['schemas']['Conversation'];
@@ -36,14 +36,14 @@ export function MessagesPage({ selectedId }: { selectedId?: string }) {
   const selected = items.find((conversation) => conversation.id === selectedId);
 
   return (
-    <section className="mx-auto flex max-w-5xl flex-col gap-4">
-      <h1 className="text-2xl font-semibold">{t('messages.title')}</h1>
+    <section className="mx-auto flex max-w-6xl flex-col gap-6">
+      <h1 className="text-3xl font-semibold tracking-tight">{t('messages.title')}</h1>
       {conversations.isError && <Alert tone="error">{describeError(conversations.error, t).message}</Alert>}
       {conversations.isSuccess && items.length === 0 && <Alert tone="info">{t('messages.empty')}</Alert>}
       {items.length > 0 && (
         <div className="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <div className="flex flex-col gap-3">
-            <ul className="flex flex-col divide-y divide-gray-200 rounded-lg border border-gray-200 bg-white dark:divide-gray-800 dark:border-gray-800 dark:bg-gray-900">
+            <ul className="flex flex-col divide-y divide-line rounded-2xl border border-line bg-surface">
               {items.map((conversation) => (
                 <ConversationRow
                   key={conversation.id}
@@ -67,7 +67,7 @@ export function MessagesPage({ selectedId }: { selectedId?: string }) {
           {selected ? (
             <ConversationView key={selected.id} conversation={selected} />
           ) : (
-            <p className="text-sm text-gray-500 dark:text-gray-400">{t('messages.choose')}</p>
+            <p className="text-sm text-muted">{t('messages.choose')}</p>
           )}
         </div>
       )}
@@ -95,17 +95,17 @@ function ConversationRow({
         type="button"
         aria-current={selected ? 'true' : undefined}
         onClick={() => void navigate({ to: '/messages', search: { conversation: conversation.id } })}
-        className={`flex w-full flex-col gap-1 px-4 py-3 text-left hover:bg-gray-50 dark:hover:bg-gray-800 ${selected ? 'bg-gray-100 dark:bg-gray-800' : ''}`}
+        className={`flex w-full flex-col gap-1 px-4 py-3 text-left hover:bg-subtle ${selected ? 'bg-subtle ' : ''}`}
       >
-        <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
-          <span className="rounded bg-gray-100 px-2 py-0.5 font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+          <span className="rounded-full bg-subtle px-2.5 py-0.5 font-medium text-soft">
             {t(`platforms.${conversation.platform}`)}
           </span>
           <time dateTime={conversation.lastMessageAt}>
             {formatRelativeTime(new Date(conversation.lastMessageAt), new Date(now), language)}
           </time>
           {unread && (
-            <span className="rounded-full bg-blue-600 px-2 py-0.5 font-medium text-white dark:bg-blue-500">
+            <span className="rounded-full bg-accent px-2 py-0.5 font-semibold text-on-accent">
               {t('messages.unread', { count: conversation.unreadCount })}
             </span>
           )}
@@ -113,9 +113,7 @@ function ConversationRow({
         <span className={`text-sm ${unread ? 'font-semibold' : 'font-medium'}`}>
           {conversation.counterpart}
         </span>
-        <span className="truncate text-sm text-gray-600 dark:text-gray-400">
-          {conversation.preview || t('messages.noText')}
-        </span>
+        <span className="truncate text-sm text-muted">{conversation.preview || t('messages.noText')}</span>
       </button>
     </li>
   );
@@ -162,19 +160,14 @@ function ConversationView({ conversation }: { conversation: Conversation }) {
   const items = (messages.data?.pages.flatMap((page) => page.items) ?? []).toReversed();
 
   return (
-    <div className="flex flex-col gap-4 rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
+    <div className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">{conversation.counterpart}</h2>
-        <a
-          href={conversation.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-400"
-        >
+        <a href={conversation.url} target="_blank" rel="noopener noreferrer" className={primaryLinkClass}>
           {t('messages.openOn', { platform })}
         </a>
       </div>
-      <p className="text-xs text-gray-500 dark:text-gray-400">
+      <p className="text-xs text-muted">
         {conversation.detail === 'notice'
           ? t('messages.noticeHint', { platform })
           : t('messages.replyHint', { platform })}
@@ -195,13 +188,11 @@ function ConversationView({ conversation }: { conversation: Conversation }) {
         {items.map((message) => (
           <li
             key={message.id}
-            className={`flex max-w-[85%] flex-col gap-1 rounded-lg px-3 py-2 ${
-              message.direction === 'outbound'
-                ? 'self-end bg-blue-50 dark:bg-blue-950'
-                : 'self-start bg-gray-100 dark:bg-gray-800'
+            className={`flex max-w-[85%] flex-col gap-1 rounded-2xl px-4 py-2.5 ${
+              message.direction === 'outbound' ? 'self-end bg-accent-soft ' : 'self-start bg-subtle '
             }`}
           >
-            <span className="text-xs text-gray-500 dark:text-gray-400">
+            <span className="text-xs text-muted">
               {message.direction === 'outbound' ? t('messages.you') : conversation.counterpart} ·{' '}
               <time dateTime={message.sentAt}>
                 {formatRelativeTime(new Date(message.sentAt), new Date(messages.dataUpdatedAt), language)}

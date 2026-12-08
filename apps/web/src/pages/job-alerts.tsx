@@ -21,9 +21,9 @@ export function JobAlertsPage() {
   });
 
   return (
-    <section className="mx-auto flex max-w-2xl flex-col gap-4">
-      <h1 className="text-2xl font-semibold">{t('jobAlerts.title')}</h1>
-      <p className="text-sm text-gray-600 dark:text-gray-400">{t('jobAlerts.intro')}</p>
+    <section className="mx-auto flex max-w-2xl flex-col gap-6">
+      <h1 className="text-3xl font-semibold tracking-tight">{t('jobAlerts.title')}</h1>
+      <p className="text-sm text-muted">{t('jobAlerts.intro')}</p>
       <Alert tone="info">{t('jobAlerts.mobileHint')}</Alert>
       {filter.isError && <Alert tone="error">{describeError(filter.error, t).message}</Alert>}
       {filter.data && <JobFilterForm initial={filter.data} />}
@@ -66,7 +66,7 @@ function JobFilterForm({ initial }: { initial: JobFilter }) {
   }
 
   return (
-    <div className="flex flex-col gap-6 rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
+    <div className="flex flex-col gap-6 rounded-2xl border border-line bg-surface p-5">
       <form onSubmit={addKeyword} className="flex flex-col gap-3">
         <div className="flex items-end gap-2">
           <div className="flex-1">
@@ -90,7 +90,7 @@ function JobFilterForm({ initial }: { initial: JobFilter }) {
             {keywords.map((keyword) => (
               <li
                 key={keyword}
-                className="flex items-center gap-1 rounded-full bg-blue-50 py-1 pr-1 pl-3 text-sm text-blue-800 dark:bg-blue-950 dark:text-blue-200"
+                className="flex items-center gap-1 rounded-full bg-accent-soft py-1 pr-1 pl-3 text-sm text-accent-ink font-medium"
               >
                 {keyword}
                 <button
@@ -100,7 +100,7 @@ function JobFilterForm({ initial }: { initial: JobFilter }) {
                     setKeywords(keywords.filter((k) => k !== keyword));
                     save.reset();
                   }}
-                  className="rounded-full px-1.5 hover:bg-blue-100 dark:hover:bg-blue-900"
+                  className="rounded-full px-1.5 hover:bg-accent-soft"
                 >
                   ×
                 </button>
@@ -118,7 +118,7 @@ function JobFilterForm({ initial }: { initial: JobFilter }) {
               type="checkbox"
               checked={selected.includes(code)}
               onChange={() => togglePlatform(code)}
-              className="size-4 accent-blue-600"
+              className="size-4 accent-accent"
             />
             {t(`platforms.${code}`)}
           </label>
