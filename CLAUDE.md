@@ -9,10 +9,10 @@ keep it current as described in [Documentation and comments](#documentation-and-
 Fiverr, Bionluk, Arc.dev, ...): new jobs, messages and platform notifications in one place, with push notifications;
 AI job scoring and proposal drafts come later (see [ADR 0011](docs/adr/0011-product-focus-one-inbox.md)).
 
-Clients: **web** (React) and **mobile** (React Native / Expo). Platforms without API access (Upwork, Fiverr, Bionluk,
-Arc.dev) are read from the notification e-mails the user forwards to the application
+Clients: **web** (React) and **mobile** (React Native / Expo). Every platform is read from the notification e-mails
+the user forwards to the application
 ([ADR 0012](docs/adr/0012-platforms-without-api-via-forwarded-notification-emails.md),
-[ADR 0017](docs/adr/0017-upwork-through-forwarded-notification-emails.md)).
+[ADR 0018](docs/adr/0018-every-platform-through-forwarded-notification-emails.md)).
 
 This is a public portfolio project. Code quality, architecture and documentation are part of the product.
 
@@ -29,7 +29,7 @@ packages/
 docs/
   architecture.md   System overview, modules, data flow
   adr/              Architecture Decision Records (one file per decision)
-  setup.md          Local setup beyond the quick start: platform credentials, push, forwarded e-mails
+  setup.md          Local setup beyond the quick start: push, forwarded e-mails
 infra/              Docker Compose files (local, production), the deploy hook and the Cloudflare inbound mail Worker
 .github/            CI workflow and Dependabot configuration
 ```
@@ -50,9 +50,9 @@ Other notes:
    `en` is the source/fallback locale.
 3. **No secrets or personal data in the repository.** Configuration comes from environment variables; commit only
    `.env.example` files with placeholder values. Never commit real user data, CVs, tokens or platform cookies.
-4. **Respect platform terms.** Platforms are integrated through official APIs where they exist. Platforms without an
-   API are never accessed (no scraping, no browser automation); they are read only from notification e-mails the user
-   forwards. The application **never submits anything to a platform without an explicit user action**.
+4. **Respect platform terms.** The application never accesses a platform (no API calls, no scraping, no browser
+   automation); platforms are read only from the notification e-mails the user forwards. The application **never
+   submits anything to a platform without an explicit user action**.
 5. **Architecture boundaries are enforced by tests** (Spring Modulith verification + ArchUnit). Do not bypass a
    failing boundary test — fix the design or record a new ADR.
 6. Every architectural decision that is hard to reverse gets an ADR in `docs/adr/` (`NNNN-kebab-case-title.md`).
@@ -73,7 +73,7 @@ Other notes:
   - `application` — use case classes (one per use case, the module's inbound API for adapters), outbound ports
     (`port.out` interfaces), transactions, event listeners.
   - `adapter.in.web` — REST controllers + request/response DTOs.
-  - `adapter.out.*` — persistence (JPA), platform API clients, Claude client, etc.
+  - `adapter.out.*` — persistence (JPA), platform mail sources and parsers, Claude client, etc.
 - **Pragmatic DDD:** modules are bounded contexts with their own language. Modules with real business rules
   (`identity`, `job`, `messaging`, `matching`, `proposal`) use aggregates (invariants enforced inside, changed only through
   their methods), value objects (immutable records), typed IDs (`JobId`) and domain events. Thin modules
@@ -142,7 +142,7 @@ Each fact has one home; other files link to it instead of repeating it:
 | File | Owns |
 |---|---|
 | `README.md` | What the product is, feature list with status, architecture and technology highlights (linking to `docs/architecture.md` for details), tech stack, quick start, links to the docs below. |
-| `docs/setup.md` | Local setup beyond the quick start: platform credentials and OAuth apps, the mobile app on a device and push, forwarded e-mails. |
+| `docs/setup.md` | Local setup beyond the quick start: the mobile app on a device and push, forwarded e-mails. |
 | `CLAUDE.md` | Working rules: layout, golden rules, conventions, the full command list. |
 | `docs/architecture.md` | The system design: context, modules, flows, integration, AI cost, i18n. |
 | `docs/adr/` | Why a hard-to-reverse decision was made. The only history-style documents. |

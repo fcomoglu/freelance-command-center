@@ -1,6 +1,6 @@
 # 7. Module boundaries and data ownership
 
-- Status: accepted
+- Status: accepted; its public API jobs are superseded by [ADR 0018](0018-every-platform-through-forwarded-notification-emails.md)
 - Date: 2026-11-19
 
 ## Context

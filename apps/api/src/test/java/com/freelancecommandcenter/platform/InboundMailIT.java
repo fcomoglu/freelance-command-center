@@ -72,6 +72,7 @@ class InboundMailIT {
                 .containsEntry(
                         "platforms",
                         List.of(
+                                Map.of("platform", "freelancer", "senderDomains", List.of("freelancer.com")),
                                 Map.of("platform", "upwork", "senderDomains", List.of("upwork.com")),
                                 Map.of("platform", "fiverr", "senderDomains", List.of("fiverr.com")),
                                 Map.of("platform", "bionluk", "senderDomains", List.of("bionluk.com")),
@@ -79,11 +80,14 @@ class InboundMailIT {
 
         deliver(
                 (String) inbox.get("address"),
-                mail("Upwork <donotreply@upwork.com>", "New message", "<u-" + UUID.randomUUID() + ">"));
+                mail(
+                        "Freelancer <noreply@freelancer.com>",
+                        "These projects might interest you",
+                        "<f-" + UUID.randomUUID() + ">"));
 
         List<Map<String, Object>> mails = items(api.get("/api/v1/inbound-mails", user));
         assertThat(mails).hasSize(1);
-        assertThat(mails.getFirst()).containsEntry("platform", "upwork").containsEntry("status", "unrecognized");
+        assertThat(mails.getFirst()).containsEntry("platform", "freelancer").containsEntry("status", "unrecognized");
     }
 
     @Test

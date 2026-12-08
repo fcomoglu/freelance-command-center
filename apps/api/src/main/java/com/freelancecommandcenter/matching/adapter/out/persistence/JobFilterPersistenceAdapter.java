@@ -3,8 +3,6 @@ package com.freelancecommandcenter.matching.adapter.out.persistence;
 import com.freelancecommandcenter.matching.application.port.out.JobFilterRepository;
 import com.freelancecommandcenter.matching.domain.JobFilter;
 import com.freelancecommandcenter.shared.id.WorkspaceId;
-import com.freelancecommandcenter.shared.platform.PlatformCode;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
@@ -29,12 +27,5 @@ class JobFilterPersistenceAdapter implements JobFilterRepository {
         JobFilterEntity entity = filters.findById(id).orElseGet(() -> new JobFilterEntity(id));
         entity.apply(filter);
         filters.save(entity);
-    }
-
-    @Override
-    public List<JobFilter> findActiveFor(PlatformCode platform) {
-        return filters.findActiveFor(platform.value()).stream()
-                .map(JobFilterEntity::toDomain)
-                .toList();
     }
 }

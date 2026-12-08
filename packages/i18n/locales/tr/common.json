@@ -9,7 +9,6 @@
     "settings": "Ayarlar",
     "jobAlerts": "İlan bildirimleri",
     "platformMail": "Platform e-postaları",
-    "accounts": "Hesaplar",
     "notifications": "Bildirimler"
   },
   "platforms": {
@@ -85,7 +84,7 @@
   "account": {
     "signedInAs": "{{email}} olarak giriş yapıldı",
     "signOut": "Çıkış yap",
-    "unverified": "E-posta adresin henüz doğrulanmadı. Platform bağlamak için doğrulanmış adres gerekir.",
+    "unverified": "E-posta adresin henüz doğrulanmadı. Sana gönderdiğimiz e-postadaki bağlantıyla doğrula.",
     "resend": "Yeni bağlantı gönder",
     "resent": "Yeni bir doğrulama bağlantısı gönderildi."
   },
@@ -126,14 +125,6 @@
     "messaging": {
       "conversation_not_found": "Bu konuşmaya ulaşılamıyor."
     },
-    "platform": {
-      "connection_unavailable": "Bu platform bu sunucuda bağlanamıyor.",
-      "connection_expired": "Bu bağlantı denemesinin süresi doldu. Bağlamaya yeniden başla.",
-      "connection_rejected": "Platform bağlantıyı reddetti. Bağlamaya yeniden başla.",
-      "connection_not_found": "Bu hesap bağlı değil.",
-      "unavailable": "Platforma şu anda ulaşılamıyor. Daha sonra tekrar dene.",
-      "email_not_verified": "Önce sana gönderdiğimiz e-postadaki bağlantıyla e-posta adresini doğrula."
-    },
     "money": {
       "invalid_amount": "Tutar geçerli değil.",
       "invalid_currency": "Bu para birimi desteklenmiyor."
@@ -164,7 +155,7 @@
   },
   "notifications": {
     "title": "Bildirimler",
-    "intro": "Freelancer.com tekliflerindeki kararlar bağlı hesabından gelir. Platformlarının sana e-postayla bildirdiği diğer her şey, konusu ve metninin başıyla bildirim olarak görünür.",
+    "intro": "Platformlarının sana e-postayla bildirdiği her şey burada görünür; uygulamanın henüz okuyamadığı bir e-posta, konusu ve metninin başıyla gösterilir.",
     "empty": "Henüz bildirim yok. Platformların gönderdikçe burada görünür.",
     "loadMore": "Daha fazla göster",
     "markAllRead": "Tümünü okundu say",
@@ -185,7 +176,7 @@
   },
   "platformMail": {
     "title": "Platform e-postaları",
-    "intro": "{{platforms}} bir API ile okunamadığı için gelen kutuna bildirim e-postalarıyla ulaşır. Bu e-postaları aşağıdaki kişisel adresine yönlendir.",
+    "intro": "Uygulama platformlarına hiç erişmez: {{platforms}} gelen kutuna bildirim e-postalarıyla ulaşır. Bu e-postaları aşağıdaki kişisel adresine yönlendir.",
     "address": "Yönlendirme adresin",
     "copy": "Kopyala",
     "copied": "Kopyalandı",
@@ -220,27 +211,5 @@
     "older": "Eski mesajları göster",
     "you": "Sen",
     "mobileHint": "Cevaplar platformda yazılır: konuşmayı orada açmak için üzerine dokun."
-  },
-  "accounts": {
-    "title": "Bağlı hesaplar",
-    "intro": "Bir platform hesabını bağladığında mesajları platformun API'siyle okunur: e-posta bildirimlerinin yerine gelen ve giden mesajların tamamı. Cevaplar yine platformda yazılır.",
-    "none": "Bu sunucuda henüz bağlanabilecek bir platform yok.",
-    "connected": "{{platform}} bağlandı. Mesajları birkaç dakika içinde gelen kutunda görünür.",
-    "account": "{{name}} · {{date}} tarihinde bağlandı",
-    "status": {
-      "active": "Bağlı",
-      "reconnect_required": "Yeniden bağla",
-      "not_connected": "Bağlı değil"
-    },
-    "reconnectHint": "{{platform}} verdiğin erişimi artık kabul etmiyor. Mesajlarını okumaya devam etmek için hesabı yeniden bağla.",
-    "connect": "{{platform}} hesabını bağla",
-    "reconnect": "Yeniden bağla",
-    "disconnect": "Bağlantıyı kes",
-    "confirmDisconnect": "Evet, bağlantıyı kes",
-    "cancel": "Vazgeç",
-    "disconnectHint": "Uygulama erişimini unutur; şimdiye kadar okunan konuşmalar gelen kutunda kalır. Erişimi {{platform}} ayarlarından da geri alabilirsin.",
-    "cancelled": "{{platform}} bağlantısı iptal edildi.",
-    "completing": "Bağlantı tamamlanıyor…",
-    "back": "Bağlı hesaplara dön"
   }
 }

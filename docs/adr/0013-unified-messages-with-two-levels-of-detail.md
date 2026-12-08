@@ -1,6 +1,6 @@
 # 13. Unified messages with two levels of detail; replies stay on the platform
 
-- Status: accepted
+- Status: accepted; its message reading through platform APIs is superseded by [ADR 0018](0018-every-platform-through-forwarded-notification-emails.md)
 - Date: 2026-11-20
 
 ## Context

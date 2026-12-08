@@ -11,7 +11,7 @@ import java.util.List;
  * Published once per job, when it enters the catalog. Carries what filters need to decide on it and what a notification
  * shows.
  *
- * @param owner the only workspace that sees the job; {@code null} for a job every workspace sees
+ * @param owner the only workspace that sees the job
  */
 public record JobPublished(
         JobId jobId,

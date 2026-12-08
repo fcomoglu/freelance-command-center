@@ -4,14 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
 import com.freelancecommandcenter.ApiClient;
-import com.freelancecommandcenter.FakeJobSource;
 import com.freelancecommandcenter.FakePushSender;
 import com.freelancecommandcenter.IntegrationTest;
+import com.freelancecommandcenter.JobDelivery;
 import com.freelancecommandcenter.matching.api.JobMatched;
 import com.freelancecommandcenter.notification.application.NotifyJobMatchUseCase;
 import com.freelancecommandcenter.notification.application.port.out.PushSender.PushMessage;
 import com.freelancecommandcenter.platform.api.JobListing;
-import com.freelancecommandcenter.platform.application.JobSyncUseCase;
 import com.freelancecommandcenter.shared.id.JobId;
 import com.freelancecommandcenter.shared.id.WorkspaceId;
 import com.freelancecommandcenter.shared.platform.PlatformCode;
@@ -35,10 +34,7 @@ class JobNotificationIT {
     private ApiClient api;
 
     @Autowired
-    private FakeJobSource platform;
-
-    @Autowired
-    private JobSyncUseCase jobSync;
+    private JobDelivery jobs;
 
     @Autowired
     private FakePushSender push;
@@ -49,25 +45,25 @@ class JobNotificationIT {
     @Test
     void aNewJobMatchingTheFilterIsPushedToTheWorkspacesPhonesInTheirLanguage() {
         HttpHeaders user = api.newSignedInUser();
-        // A keyword no other test uses, so jobs synced by other tests never match this workspace.
-        String keyword = "kw" + UUID.randomUUID().toString().replace("-", "");
-        api.put("/api/v1/job-filter", Map.of("keywords", List.of(keyword), "platforms", List.of("freelancer")), user);
+        api.put(
+                "/api/v1/job-filter",
+                Map.of("keywords", List.of("spring boot"), "platforms", List.of("freelancer")),
+                user);
         String english = pushToken();
         String turkish = pushToken();
         api.post("/api/v1/devices", Map.of("pushToken", english, "language", "en"), user);
         api.post("/api/v1/devices", Map.of("pushToken", turkish, "language", "tr-TR"), user);
 
-        platform.offer(listing("Need a " + keyword.toUpperCase() + " expert"), listing("Unrelated logo design"));
-        jobSync.syncAll();
+        jobs.deliver(api.workspaceOf(user), listing("Need a SPRING BOOT expert"), listing("Unrelated logo design"));
 
         await().atMost(Duration.ofSeconds(10)).until(() -> push.sentTo(turkish).size() == 1);
         PushMessage message = push.sentTo(english).getFirst();
         assertThat(message.title()).isEqualTo("New job · Freelancer.com");
-        assertThat(message.body()).isEqualTo("Need a " + keyword.toUpperCase() + " expert");
+        assertThat(message.body()).isEqualTo("Need a SPRING BOOT expert");
         assertThat(message.channel()).isEqualTo("jobs");
         assertThat(message.data())
                 .containsEntry("type", "job")
-                .containsEntry("url", "https://www.freelancer.com/projects/Need-a-" + keyword.toUpperCase() + "-expert")
+                .containsEntry("url", "https://www.freelancer.com/projects/Need-a-SPRING-BOOT-expert")
                 .containsKey("jobId");
         assertThat(push.sentTo(turkish).getFirst().title()).isEqualTo("Yeni ilan · Freelancer.com");
     }
@@ -75,8 +71,7 @@ class JobNotificationIT {
     @Test
     void aRepeatedMatchIsPushedOnceAndUnregisteredPhonesAreForgotten() {
         HttpHeaders user = api.newSignedInUser();
-        WorkspaceId workspace =
-                WorkspaceId.of((String) api.get("/api/v1/me", user).getBody().get("workspaceId"));
+        WorkspaceId workspace = api.workspaceOf(user);
         String gone = pushToken();
         String kept = pushToken();
         api.post("/api/v1/devices", Map.of("pushToken", gone, "language", "en"), user);
@@ -140,8 +135,7 @@ class JobNotificationIT {
                 .containsEntry("id", id);
 
         assertThat(api.delete("/api/v1/devices/" + id, other).getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
-        WorkspaceId workspace =
-                WorkspaceId.of((String) api.get("/api/v1/me", owner).getBody().get("workspaceId"));
+        WorkspaceId workspace = api.workspaceOf(owner);
         notifications.notify(match(workspace));
         assertThat(push.sentTo(token)).hasSize(1);
 

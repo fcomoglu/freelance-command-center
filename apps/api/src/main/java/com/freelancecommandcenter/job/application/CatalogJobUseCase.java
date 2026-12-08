@@ -7,7 +7,6 @@ import com.freelancecommandcenter.job.domain.JobBudget;
 import com.freelancecommandcenter.job.domain.JobContent;
 import com.freelancecommandcenter.platform.api.JobDiscovered;
 import com.freelancecommandcenter.platform.api.JobListing;
-import com.freelancecommandcenter.shared.id.WorkspaceId;
 import java.time.Clock;
 import java.util.Optional;
 import org.springframework.context.ApplicationEventPublisher;
@@ -32,9 +31,8 @@ public class CatalogJobUseCase {
     @Transactional
     public void record(JobDiscovered discovered) {
         JobListing listing = discovered.listing();
-        Optional<WorkspaceId> owner = Optional.ofNullable(discovered.owner());
         JobContent content = content(listing);
-        Optional<Job> existing = jobs.findByListing(owner, listing.platform(), listing.externalId());
+        Optional<Job> existing = jobs.findByListing(discovered.owner(), listing.platform(), listing.externalId());
         if (existing.isPresent()) {
             Job job = existing.get();
             if (job.update(content, listing.updatedAt())) {
@@ -43,7 +41,7 @@ public class CatalogJobUseCase {
             return;
         }
         Job job = Job.discover(
-                owner,
+                discovered.owner(),
                 listing.platform(),
                 listing.externalId(),
                 content,
@@ -53,7 +51,7 @@ public class CatalogJobUseCase {
         jobs.save(job);
         events.publishEvent(new JobPublished(
                 job.id(),
-                discovered.owner(),
+                job.owner(),
                 job.platform(),
                 content.title(),
                 content.description(),

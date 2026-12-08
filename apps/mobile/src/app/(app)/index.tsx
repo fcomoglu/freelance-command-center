@@ -17,7 +17,7 @@ import { describeError } from '@/problem';
 type Job = components['schemas']['Job'];
 
 const PAGE_SIZE = 20;
-// The server syncs platforms every few minutes; polling more often would only repeat the same data.
+// Jobs arrive with the platforms' alert e-mails, which come in batches; polling more often would rarely find more.
 const REFRESH_INTERVAL_MS = 60_000;
 
 /** The job feed: newest jobs first; pull to refresh, scroll to load more, tap to open the job on its platform. */

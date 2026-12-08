@@ -1,27 +1,7 @@
 # Local setup
 
-How to run the application locally against the real platforms and on a phone. The basic quick start is in the
+How to run the application locally with real platform e-mails and on a phone. The basic quick start is in the
 [README](../README.md#getting-started); the full command list is in [CLAUDE.md](../CLAUDE.md#commands).
-
-## Platform credentials
-
-The job sync reads each platform with credentials from `apps/api/.env` (see `apps/api/.env.example`); a platform
-without credentials is left out.
-
-- **Freelancer.com:** generate a personal access token at https://accounts.freelancer.com/settings/develop and set
-  `FREELANCER_ACCESS_TOKEN`. It is valid for 30 days.
-
-## Platform account connections
-
-Users connect their own Freelancer.com account (Connected accounts in the web app) to read its messages and the
-decisions on its bids. This needs an OAuth app, reviewed by Freelancer.com before it works:
-
-1. At https://accounts.freelancer.com, open "Develop with Freelancer.com" and create an application with the advanced
-   scopes `fln:project_manage` (bids are only read) and `fln:messaging`, and the redirect endpoint
-   `<web address>/connections/freelancer/callback` (locally `http://localhost:5173/connections/freelancer/callback`).
-2. Once it is approved, set `FREELANCER_CLIENT_ID` and `FREELANCER_CLIENT_SECRET`, and `PLATFORM_TOKEN_KEY` to 32
-   random bytes in base64 (`openssl rand -base64 32`), which encrypts the stored tokens. Keep the key: tokens stored
-   under another key cannot be read, and every account must be connected again.
 
 ## Mobile app
 
@@ -48,17 +28,17 @@ the app needs a development build with your own Expo and Firebase projects:
 
 ## Forwarded platform e-mails
 
-Upwork, Fiverr, Bionluk and Arc.dev are read from their notification e-mails
+Every platform is read from its notification e-mails
 ([ADR 0012](adr/0012-platforms-without-api-via-forwarded-notification-emails.md),
-[ADR 0017](adr/0017-upwork-through-forwarded-notification-emails.md)). Each workspace has an inbox address, shown on
-the web app's **Platform e-mails** page; a forwarding rule in your mailbox sends the platforms' notification e-mails
-there.
+[ADR 0018](adr/0018-every-platform-through-forwarded-notification-emails.md)). Each workspace has an inbox address,
+shown on the web app's **Platform e-mails** page with the sender domains of every platform; a forwarding rule in your
+mailbox sends the platforms' notification e-mails there.
 
 - The platform is recognized by the sender, so the rule must keep the original sender: in Outlook use **Redirect to**
   (**Forward to** sends the mail as yourself); Gmail's forwarding keeps it.
 - The platforms only send what you have switched on: keep their e-mail notifications enabled, keep your gigs and
-  listings active (Fiverr sends buyer briefs only for active gigs), and turn on e-mail alerts for your saved Upwork job
-  searches. Fiverr has no job board, so its e-mails bring messages, orders and briefs rather than jobs.
+  listings active (Fiverr sends buyer briefs only for active gigs), turn on e-mail alerts for your saved Upwork job
+  searches, and keep Freelancer.com's project e-mails for your skills on. Fiverr has no job board, so its e-mails bring messages, orders and briefs rather than jobs.
 - Jobs read from your e-mails are visible only in your workspace.
 - The address domain is `INBOUND_MAIL_DOMAIN`. In production a mail routing service (Cloudflare Email Routing with an
   Email Worker, see [Production](architecture.md#production)) receives mail for that domain and posts each raw message

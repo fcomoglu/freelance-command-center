@@ -5,7 +5,7 @@ import java.net.URI;
 import java.util.List;
 
 /**
- * Capability port: a platform read from the notification e-mails its users forward (ADR 0012, ADR 0017). One strategy
+ * Capability port: a platform read from the notification e-mails its users forward (ADR 0012, ADR 0018). One strategy
  * per platform, selected through {@link com.freelancecommandcenter.platform.application.PlatformRegistry}; the
  * platform's {@link PlatformMailParser}s read the kinds of mail it sends.
  */

@@ -9,7 +9,6 @@
     "settings": "Settings",
     "jobAlerts": "Job alerts",
     "platformMail": "Platform e-mails",
-    "accounts": "Accounts",
     "notifications": "Notifications"
   },
   "platforms": {
@@ -85,7 +84,7 @@
   "account": {
     "signedInAs": "Signed in as {{email}}",
     "signOut": "Sign out",
-    "unverified": "Your e-mail address is not confirmed yet. Connecting platforms requires a confirmed address.",
+    "unverified": "Your e-mail address is not confirmed yet. Confirm it with the link in the e-mail we sent you.",
     "resend": "Send a new link",
     "resent": "A new confirmation link has been sent."
   },
@@ -126,14 +125,6 @@
     "messaging": {
       "conversation_not_found": "This conversation is not available."
     },
-    "platform": {
-      "connection_unavailable": "This platform cannot be connected on this server.",
-      "connection_expired": "This connection attempt has expired. Start connecting again.",
-      "connection_rejected": "The platform refused the connection. Start connecting again.",
-      "connection_not_found": "This account is not connected.",
-      "unavailable": "The platform cannot be reached right now. Try again later.",
-      "email_not_verified": "Confirm your e-mail address first with the link in the e-mail we sent you."
-    },
     "money": {
       "invalid_amount": "The amount is not valid.",
       "invalid_currency": "The currency is not supported."
@@ -164,7 +155,7 @@
   },
   "notifications": {
     "title": "Notifications",
-    "intro": "Decisions on your Freelancer.com bids come from your connected account. Everything else your platforms e-mail you appears as a notice with the subject and the start of the e-mail.",
+    "intro": "Everything your platforms e-mail you appears here; an e-mail the application cannot read yet shows its subject and the start of its text.",
     "empty": "No notifications yet. They appear here as your platforms send them.",
     "loadMore": "Show more",
     "markAllRead": "Mark all as read",
@@ -185,7 +176,7 @@
   },
   "platformMail": {
     "title": "Platform e-mails",
-    "intro": "{{platforms}} cannot be read through an API, so they reach your inbox through their notification e-mails. Forward those e-mails to your personal address below.",
+    "intro": "The application never accesses your platforms: {{platforms}} reach your inbox through their notification e-mails. Forward those e-mails to your personal address below.",
     "address": "Your forwarding address",
     "copy": "Copy",
     "copied": "Copied",
@@ -220,27 +211,5 @@
     "older": "Show older messages",
     "you": "You",
     "mobileHint": "Replies are written on the platform: tap a conversation to open it there."
-  },
-  "accounts": {
-    "title": "Connected accounts",
-    "intro": "Connect a platform account to read its messages through the platform's API: whole messages, sent and received, instead of e-mail notices. Replies are still written on the platform.",
-    "none": "No platform can be connected on this server yet.",
-    "connected": "{{platform}} is connected. Its messages appear in your inbox within a few minutes.",
-    "account": "{{name}} · connected on {{date}}",
-    "status": {
-      "active": "Connected",
-      "reconnect_required": "Connect again",
-      "not_connected": "Not connected"
-    },
-    "reconnectHint": "{{platform}} no longer accepts the access you granted. Connect the account again to keep reading its messages.",
-    "connect": "Connect {{platform}}",
-    "reconnect": "Connect again",
-    "disconnect": "Disconnect",
-    "confirmDisconnect": "Yes, disconnect",
-    "cancel": "Cancel",
-    "disconnectHint": "The application forgets its access; conversations read so far stay in your inbox. You can also withdraw the access in your {{platform}} settings.",
-    "cancelled": "Connecting {{platform}} was cancelled.",
-    "completing": "Completing the connection…",
-    "back": "Back to connected accounts"
   }
 }

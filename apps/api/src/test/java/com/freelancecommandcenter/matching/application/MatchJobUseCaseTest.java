@@ -26,29 +26,31 @@ class MatchJobUseCaseTest {
             new MatchJobUseCase(new Filters(List.of(filter(owner), filter(other))), events::add);
 
     @Test
-    void aPublicJobIsMatchedAgainstEveryWorkspace() {
-        assertThat(matching.match(job(null))).isEqualTo(2);
+    void aJobIsMatchedOnlyAgainstTheFilterOfItsOwner() {
+        assertThat(matching.match(job(owner, "Spring Boot developer"))).isTrue();
 
-        assertThat(events).map(event -> ((JobMatched) event).workspaceId()).containsExactlyInAnyOrder(owner, other);
+        assertThat(events).map(event -> ((JobMatched) event).workspaceId()).containsExactly(owner);
     }
 
     @Test
-    void aPrivateJobIsMatchedOnlyAgainstItsOwner() {
-        assertThat(matching.match(job(owner))).isEqualTo(1);
+    void aJobOutsideTheFilterOrOfAWorkspaceWithoutOneMatchesNothing() {
+        assertThat(matching.match(job(owner, "Logo design"))).isFalse();
+        assertThat(matching.match(job(WorkspaceId.newId(), "Spring Boot developer")))
+                .isFalse();
 
-        assertThat(events).map(event -> ((JobMatched) event).workspaceId()).containsExactly(owner);
+        assertThat(events).isEmpty();
     }
 
     private static JobFilter filter(WorkspaceId workspace) {
         return JobFilter.restore(workspace, List.of(Keyword.of("spring")), List.of(PlatformCode.ARC_DEV));
     }
 
-    private static JobPublished job(WorkspaceId owner) {
+    private static JobPublished job(WorkspaceId owner, String title) {
         return new JobPublished(
                 JobId.newId(),
                 owner,
                 PlatformCode.ARC_DEV,
-                "Spring Boot developer",
+                title,
                 "",
                 List.of(),
                 URI.create("https://arc.dev/remote-jobs/1"),
@@ -67,11 +69,6 @@ class MatchJobUseCaseTest {
         @Override
         public void save(JobFilter filter) {
             throw new UnsupportedOperationException();
-        }
-
-        @Override
-        public List<JobFilter> findActiveFor(PlatformCode platform) {
-            return all;
         }
     }
 }

@@ -1,6 +1,7 @@
 # 12. Platforms without an API: forwarded notification e-mails instead of a browser extension
 
-- Status: accepted; its Upwork part is superseded by [ADR 0017](0017-upwork-through-forwarded-notification-emails.md)
+- Status: accepted; its Upwork part is superseded by [ADR 0017](0017-upwork-through-forwarded-notification-emails.md), its
+  Freelancer.com part by [ADR 0018](0018-every-platform-through-forwarded-notification-emails.md)
 - Date: 2026-11-20
 - Supersedes: [ADR 0004](0004-platform-integration-via-api-or-user-driven-extension.md)
 

@@ -3,6 +3,7 @@ package com.freelancecommandcenter.job.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.freelancecommandcenter.shared.id.WorkspaceId;
 import com.freelancecommandcenter.shared.money.Money;
 import com.freelancecommandcenter.shared.platform.PlatformCode;
 import java.net.URI;
@@ -17,8 +18,8 @@ class JobTest {
 
     @Test
     void onlyANewerPlatformUpdateReplacesTheContent() {
-        Job job =
-                Job.discover(Optional.empty(), PlatformCode.FREELANCER, "42", content("First"), POSTED, POSTED, POSTED);
+        Job job = Job.discover(
+                WorkspaceId.newId(), PlatformCode.FREELANCER, "42", content("First"), POSTED, POSTED, POSTED);
 
         assertThat(job.update(content("Repeated"), POSTED)).isFalse();
         assertThat(job.update(content("Older"), POSTED.minusSeconds(60))).isFalse();

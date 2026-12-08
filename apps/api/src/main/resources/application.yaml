@@ -2,7 +2,7 @@ spring:
   application:
     name: fcc-api
   config:
-    # Local secrets such as FREELANCER_ACCESS_TOKEN (see .env.example); environment variables work as well.
+    # Local secrets such as INBOUND_MAIL_SECRET (see .env.example); environment variables work as well.
     import: optional:file:.env[.properties]
   docker:
     compose:
@@ -70,16 +70,9 @@ fcc:
       - http://localhost:5173
     mail-from: no-reply@freelancecommandcenter.com
   platform:
-    freelancer:
-      access-token: ${FREELANCER_ACCESS_TOKEN:}
-      client-id: ${FREELANCER_CLIENT_ID:}
-      client-secret: ${FREELANCER_CLIENT_SECRET:}
     mail:
       inbound-domain: ${INBOUND_MAIL_DOMAIN:inbound.localhost}
       webhook-secret: ${INBOUND_MAIL_SECRET:}
-    connections:
-      redirect-base-url: ${fcc.identity.web-base-url}
-      token-key: ${PLATFORM_TOKEN_KEY:}
   notification:
     expo:
       access-token: ${EXPO_ACCESS_TOKEN:}

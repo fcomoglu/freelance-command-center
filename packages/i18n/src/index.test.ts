@@ -18,7 +18,7 @@ describe('resolveLanguage', () => {
 describe('errorKey', () => {
   it('finds the translation of a known API error code', () => {
     expect(errorKey('identity.invalid_token')).toBe('errors.identity.invalid_token');
-    expect(errorKey('platform.email_not_verified')).toBe('errors.platform.email_not_verified');
+    expect(errorKey('messaging.conversation_not_found')).toBe('errors.messaging.conversation_not_found');
   });
 
   it('uses the generic message for an unknown code or a code that names a group', () => {

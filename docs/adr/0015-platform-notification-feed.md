@@ -1,6 +1,6 @@
 # 15. One notification feed for proposal decisions and platform notices
 
-- Status: accepted
+- Status: accepted; its proposal decisions from connected accounts are superseded by [ADR 0018](0018-every-platform-through-forwarded-notification-emails.md)
 - Date: 2026-11-21
 
 ## Context

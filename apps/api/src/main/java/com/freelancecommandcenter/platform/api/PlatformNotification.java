@@ -6,9 +6,9 @@ import java.time.Instant;
 import java.util.Objects;
 
 /**
- * A platform notification in the platform-neutral form (ADR 0015): a change of one of the user's proposals, read from a
- * platform API, or a notice read from a forwarded e-mail. {@code platform} and {@code externalId} identify it, so the
- * same notification read twice is recognized.
+ * A platform notification in the platform-neutral form (ADR 0015), read from a forwarded e-mail: a change of one of the
+ * user's proposals, or a notice. {@code platform} and {@code externalId} identify it, so the same notification read
+ * twice is recognized.
  *
  * @param title the job of a proposal, or the subject of a notice
  * @param body plain text; for a proposal change usually empty, for a notice what the e-mail shows, possibly empty

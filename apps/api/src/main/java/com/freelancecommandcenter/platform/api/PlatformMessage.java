@@ -6,7 +6,7 @@ import java.time.Instant;
 import java.util.Objects;
 
 /**
- * A message in the platform-neutral form that every platform adapter and mail parser translates into (ADR 0013).
+ * A message in the platform-neutral form that every mail parser translates into (ADR 0013).
  * {@code platform} and {@code conversationId} identify the conversation on its platform, {@code externalId} the message
  * within it.
  *
@@ -45,9 +45,9 @@ public record PlatformMessage(
     }
 
     public enum Detail {
-        /** Read from a platform API: the body is the whole message. */
+        /** The body is the whole message. */
         FULL,
-        /** Read from a notification e-mail: the body is what the e-mail shows. */
+        /** The body is what the notification e-mail shows, possibly a preview or nothing. */
         NOTICE
     }
 }
