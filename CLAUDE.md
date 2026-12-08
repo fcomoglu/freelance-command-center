@@ -173,7 +173,7 @@ locally and for integration tests; integration tests are skipped when Docker is 
 | Task | Command (from the repository root unless noted) |
 |---|---|
 | Install TypeScript dependencies | `npm install` |
-| API: build + format check + all tests | `cd apps/api && ./mvnw verify` (`mvnw.cmd` in PowerShell/cmd) |
+| API: build + format check + all tests | `cd apps/api && ./mvnw verify` (`.mvnw.cmd` in PowerShell, `mvnw.cmd` in cmd) |
 | API: unit tests only | `cd apps/api && ./mvnw test` |
 | API: auto-format Java | `cd apps/api && ./mvnw spotless:apply` |
 | API: run locally (starts `infra/compose.yaml`) | `cd apps/api && ./mvnw spring-boot:run` |
