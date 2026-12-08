@@ -46,7 +46,7 @@ any of that. Replies and proposals happen on the platform.
 | Platform | What its e-mails bring |
 |---|---|
 | Freelancer.com | A daily digest of projects matching the user's skills, messages, bid updates |
-| Upwork | Job alerts for saved searches, messages, proposal and contract updates |
+| Upwork | Messages, interview invitations, proposal and contract updates |
 | Fiverr | A seller marketplace without a job board: messages, orders and buyer briefs |
 | Bionluk | Messages and notices; only the buyer requests it e-mails reach the feed |
 | Arc.dev | Matching jobs |
@@ -64,8 +64,8 @@ Patterns in the `platform` module (reasons in [ADR 0010](adr/0010-architecture-s
 - **Anti-corruption layer and chain of parsers:** a `PlatformMailParser` reads one kind of notification e-mail of a
   platform into the canonical models (`JobListing`, `PlatformMessage`, `PlatformNotification`). A platform has any
   number of parsers; the first one that understands a mail reads it, and a mail no parser understands is shown as a
-  notice. The raw mail is kept, so an improved parser can read it again. The parsers for the platforms' mails are
-  (planned).
+  notice. The raw mail is kept, so an improved parser can read it again. Freelancer.com's project digest has its
+  parser (contests in the digest are skipped); the parsers for the other mails are (planned).
 
 ### Forwarded platform e-mails
 
