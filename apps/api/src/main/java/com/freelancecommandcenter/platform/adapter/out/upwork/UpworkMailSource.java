@@ -6,7 +6,8 @@ import java.net.URI;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
-/** Upwork's notification e-mails (ADR 0017): job alerts of saved searches, messages, proposal and contract updates. */
+/** Upwork's notification e-mails (ADR 0017): job alerts (for Freelancer Plus members), messages, proposal
+ * and contract updates. */
 @Component
 class UpworkMailSource implements MailSource {
 
