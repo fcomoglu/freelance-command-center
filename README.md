@@ -8,16 +8,16 @@ A Java 25 / Spring Boot 4 **modular monolith** with **hexagonal** modules and **
 React Native clients on a generated, typed API contract, and a containerized production stack behind Cloudflare.
 
 > Status: running in production. Accounts, the job feed, job alerts, the message inbox and the notification feed
-> work end to end; the Upwork and Freelancer.com account connections await the platforms' API approval.
+> work end to end; the Freelancer.com account connection awaits the platform's API approval.
 
 ## Features
 
 | Feature | Status |
 |---|---|
 | **Accounts:** sign-up with e-mail verification, sign-in on web and mobile, password reset | done |
-| **Unified job feed:** Freelancer.com and Upwork through their official APIs; Arc.dev and Bionluk through their notification e-mails, forwarded to the workspace's inbox address | in progress (API feeds and the inbox address work; parsers for the Arc.dev and Bionluk e-mails are next) |
+| **Unified job feed:** Freelancer.com through its official API; Upwork, Arc.dev and Bionluk through their notification e-mails, forwarded to the workspace's inbox address | in progress (the API feed and the inbox address work; parsers for the Upwork, Arc.dev and Bionluk e-mails are next) |
 | **Job alerts:** keyword filters per workspace, push notifications for matching jobs | done (Android) |
-| **Unified messages:** conversations from every platform in one list, with unread state and push notifications; replies are written on the platform | in progress (from forwarded e-mails; Freelancer.com and Upwork connections await API approval) |
+| **Unified messages:** conversations from every platform in one list, with unread state and push notifications; replies are written on the platform | in progress (from forwarded e-mails; the Freelancer.com connection awaits API approval) |
 | **Bid and platform notifications:** decisions on your proposals and platform notices in one feed | in progress (platform notices from forwarded e-mails; proposal decisions await API approval) |
 | **AI fit score** for every job, based on the profile imported from your platform accounts, with the reasons behind the score | planned |
 | **Proposal drafts** in the job's language, with a suggested price; you review and approve before anything is sent | planned |
@@ -29,14 +29,14 @@ React Native clients on a generated, typed API contract, and a containerized pro
 flowchart LR
     clients([Web · Mobile]) -->|REST, OpenAPI| api
     sched([Scheduler]) --> platform
-    webhook([Inbound mail webhook]) --> platform
+    webhook([Forwarded e-mails<br/>Upwork · Fiverr · Bionluk · Arc.dev]) --> platform
     subgraph api [Spring Boot API — one deployable, nine modules]
         platform -->|JobDiscovered| job -->|JobPublished| matching -->|JobMatched| notification
         platform -->|MessageReceived| messaging -->|MessageArrived| notification
         platform -->|NotificationReceived| notification
         identity
     end
-    platform -.->|official APIs| ext([Freelancer.com · Upwork])
+    platform -.->|official API| ext([Freelancer.com])
 ```
 
 Modules talk only through published APIs and domain events; every arrow inside the API is an event delivered through
@@ -76,7 +76,6 @@ the [decision records](docs/adr).
 | Anti-corruption layer | A translator per platform maps API payloads to the canonical model; the raw payload is kept as JSONB so mappings can be re-applied |
 | Chain of parsers | `PlatformMailParser`s per platform; the first that understands a forwarded e-mail reads it, unknown mails become notices |
 | Transactional outbox + idempotent consumer | Spring Modulith event publication registry; handlers de-duplicate by natural keys |
-| Interceptor | Upwork requests renew OAuth access tokens and retry once after a 401 |
 | High-watermark sync | Job sync reads only listings updated since the last run, in bounded pages |
 | Keyset pagination | Every list endpoint: opaque cursors over keyset positions, not offsets |
 
@@ -86,8 +85,7 @@ the [decision records](docs/adr).
   handling; text blocks for SQL; pattern matching and switch expressions; sequenced collections.
 - **Spring Web MVC** with RFC 9457 **Problem Details** (stable error codes, translated by the clients) and Bean
   Validation; **springdoc** generates the OpenAPI contract, which is committed and checked in CI.
-- **RestClient** for the Freelancer.com REST and Upwork GraphQL APIs, the OAuth 2 token endpoints and the Expo Push
-  Service.
+- **RestClient** for the Freelancer.com REST API, the OAuth 2 token endpoints and the Expo Push Service.
 - **Spring Security:** two filter chains (users with JWT bearer tokens, the mail webhook with a service secret);
   OAuth 2 resource server for self-issued **RS256 JWTs**; Argon2id password hashing.
 - **Spring Data JPA** for aggregates and **JdbcClient** for queries; **Flyway** migrations; `SELECT ... FOR UPDATE`

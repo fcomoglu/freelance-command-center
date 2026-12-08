@@ -23,15 +23,14 @@ flowchart LR
     redis[(Redis)]
     claude[Claude API]
     flapi[Freelancer.com API]
-    upapi[Upwork GraphQL API]
-    sites[Platforms without API<br/>Fiverr, Bionluk, Arc.dev]
+    sites[Platforms read from e-mail<br/>Upwork, Fiverr, Bionluk, Arc.dev]
     mailbox[User's mailbox]
 
     user --> web & mobile
     web & mobile -->|REST / JSON| api
     api --> db & redis
     api --> claude
-    api --> flapi & upapi
+    api --> flapi
     sites -->|notification e-mails| mailbox
     mailbox -->|forwarding rule| mail
     mail -->|raw MIME, webhook| api
@@ -41,9 +40,8 @@ flowchart LR
 
 | Platform | Integration | Notes |
 |---|---|---|
-| Freelancer.com | Official REST API | Server-side job sync with one configured access token; messages and bid status through each user's OAuth 2 connection; bid submission through the API. |
-| Upwork | Official GraphQL API (OAuth 2) | Server-side job sync with the server's own authorized API key; messages and proposal status through each user's OAuth 2 connection. Requires an approved API key. |
-| Fiverr, Bionluk, Arc.dev | Forwarded notification e-mails ([ADR 0012](adr/0012-platforms-without-api-via-forwarded-notification-emails.md)) | Their terms forbid automated access, so the application never touches these sites. The user forwards the platform's notification e-mails to the workspace's inbox address; replies and proposals happen on the platform. The e-mails differ per platform: Arc.dev sends matching jobs; Fiverr, a seller marketplace without a job board, sends messages, orders and buyer briefs; Bionluk sends messages and notices, and only the buyer requests it e-mails reach the feed. |
+| Freelancer.com | Official REST API | Server-side job sync with one configured access token; messages and bid status through each user's OAuth 2 connection; bid submission through the API (planned). |
+| Upwork, Fiverr, Bionluk, Arc.dev | Forwarded notification e-mails ([ADR 0012](adr/0012-platforms-without-api-via-forwarded-notification-emails.md), [ADR 0017](adr/0017-upwork-through-forwarded-notification-emails.md)) | Fiverr, Bionluk and Arc.dev forbid automated access in their terms, and Upwork grants API keys only to accounts with substantial platform activity, so the application never touches these sites. The user forwards the platform's notification e-mails to the workspace's inbox address; replies and proposals happen on the platform. The e-mails differ per platform: Upwork sends job alerts for saved searches, messages, and proposal and contract updates; Arc.dev sends matching jobs; Fiverr, a seller marketplace without a job board, sends messages, orders and buyer briefs; Bionluk sends messages and notices, and only the buyer requests it e-mails reach the feed. |
 
 Patterns in the `platform` module (reasons in [ADR 0010](adr/0010-architecture-style-and-platform-patterns.md)):
 
@@ -63,7 +61,7 @@ Patterns in the `platform` module (reasons in [ADR 0010](adr/0010-architecture-s
   `PlatformMailParser` (strategy) reads one kind of notification e-mail of a platform into the same canonical model,
   so the rest of the system does not know whether a job came from an API or from an e-mail. A platform has any
   number of parsers; the first one that understands a mail reads it, and a mail no parser understands is shown as a
-  notice. The parsers for Fiverr, Bionluk and Arc.dev mails are (planned).
+  notice. The parsers for Upwork, Fiverr, Bionluk and Arc.dev mails are (planned).
 
 ### Job sync
 
@@ -74,14 +72,10 @@ Platforms with a job API are polled by the `platform` module (`JobSyncUseCase`, 
   ([ADR 0007](adr/0007-module-boundaries-and-data-ownership.md)), so one credential per platform from the server
   configuration is enough. A platform without configured credentials is not registered.
   - Freelancer.com: a personal access token (`FREELANCER_ACCESS_TOKEN`).
-  - Upwork: an API key and a refresh token from authorizing it once (`UPWORK_*`). Access tokens live 24 hours and
-    are renewed with the refresh grant by a request interceptor, which also retries a request once after a 401. Upwork
-    may rotate the refresh token, so the newest one is stored in `platform.oauth_refresh_tokens`.
 - A per-platform **high-watermark** (the newest listing update seen) limits each run to listings updated since the
   last run, and a run reads a bounded number of pages to stay within the platform's rate limits. Freelancer.com lists
-  by update time, oldest first, so a backlog is worked off over several runs without gaps. The Upwork search has no
-  update-time filter: it is read newest first until the first known job, so a burst larger than one run is skipped.
-  A failed run keeps the watermark, and the next run reads the same period again.
+  by update time, oldest first, so a backlog is worked off over several runs without gaps. A failed run keeps the
+  watermark, and the next run reads the same period again.
 - Each run stores the raw payloads and one `JobDiscovered` event per listing in one transaction (outbox); the
   platform call itself happens outside the transaction.
 - `job` turns each event into a catalog job, unique per platform listing and owner. Only a newer platform update changes a
@@ -132,23 +126,16 @@ Reasons in [ADR 0014](adr/0014-platform-account-connections.md).
   - Freelancer.com: `FREELANCER_CLIENT_ID` and `FREELANCER_CLIENT_SECRET`, advanced scopes `fln:project_manage` and
     `fln:messaging`; messages from `/api/messages/0.1/messages/` with their threads and users, bids from
     `/api/projects/0.1/bids/` with their projects.
-  - Upwork: the API key of the job sync with `UPWORK_ACCOUNT_CONNECTIONS=true` and the permissions "Messaging -
-    Read-Only Access", "Common Entities - Read-Only Access" and "Client Proposals - Read And Write Access" (Upwork has
-    no read-only permission for proposals; the application only reads them). One GraphQL `roomList` request returns
-    the rooms with activity since the last read together with their new stories; stories without an author (room
-    events) are left out. One `vendorProposals` request returns the 50 most recently changed proposals in each
-    status that is a client's decision (offered, hired, declined), since the filter takes a single status; an offer
-    and the hire that follows it are both the award.
-- Both platforms use the standard token endpoint (`OAuthTokenClient`).
+- Connectors use the standard OAuth 2 token endpoint of their platform (`OAuthTokenClient`).
 - Tokens are stored in `platform.connections` encrypted with AES-256-GCM under `PLATFORM_TOKEN_KEY`; the API does not
   start with a configured OAuth app and no key.
 - `ConnectionSyncUseCase` reads every active connection every 2 minutes (`fcc.platform.connections.sync.*`), its
   messages and then its proposals in one task, so the two reads never renew the same tokens at once. Tokens are renewed
-  10 minutes before they expire (Upwork access tokens live a day). A rejected read is retried once with renewed tokens;
+  10 minutes before they expire. A rejected read is retried once with renewed tokens;
   a connection whose tokens are still refused becomes `reconnect_required` and is skipped until connected again.
   - Messages: the read starts at the newest message read (a new connection looks back 7 days), and the messages are
     published as `MessageReceived` with the new read position in one transaction.
-  - Proposals (Freelancer.com bids, Upwork proposals): the proposals submitted in the last 30 days are read with
+  - Proposals (Freelancer.com bids): the proposals submitted in the last 30 days are read with
     their current status and compared with the status stored at the previous read (`platform.proposal_statuses`);
     each decision of the client (shortlisted, awarded, rejected, award revoked) is published as
     `NotificationReceived`. The first read of a connection only stores the statuses.

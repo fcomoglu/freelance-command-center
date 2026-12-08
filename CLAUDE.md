@@ -9,9 +9,10 @@ keep it current as described in [Documentation and comments](#documentation-and-
 Fiverr, Bionluk, Arc.dev, ...): new jobs, messages and platform notifications in one place, with push notifications;
 AI job scoring and proposal drafts come later (see [ADR 0011](docs/adr/0011-product-focus-one-inbox.md)).
 
-Clients: **web** (React) and **mobile** (React Native / Expo). Platforms without a public API are read from the
-notification e-mails the user forwards to the application
-([ADR 0012](docs/adr/0012-platforms-without-api-via-forwarded-notification-emails.md)).
+Clients: **web** (React) and **mobile** (React Native / Expo). Platforms without API access (Upwork, Fiverr, Bionluk,
+Arc.dev) are read from the notification e-mails the user forwards to the application
+([ADR 0012](docs/adr/0012-platforms-without-api-via-forwarded-notification-emails.md),
+[ADR 0017](docs/adr/0017-upwork-through-forwarded-notification-emails.md)).
 
 This is a public portfolio project. Code quality, architecture and documentation are part of the product.
 

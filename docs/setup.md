@@ -10,14 +10,6 @@ without credentials is left out.
 
 - **Freelancer.com:** generate a personal access token at https://accounts.freelancer.com/settings/develop and set
   `FREELANCER_ACCESS_TOKEN`. It is valid for 30 days.
-- **Upwork:** request an API key at https://www.upwork.com/developer/keys/apply with the permission "Read marketplace
-  Job Postings" and set `UPWORK_CLIENT_ID` and `UPWORK_CLIENT_SECRET`. Then authorize the key once:
-  1. Open `https://www.upwork.com/ab/account-security/oauth2/authorize?response_type=code&client_id=<client id>&redirect_uri=<callback URL of the key>`
-     and allow access; the browser is sent to the callback URL with a `code` parameter.
-  2. Exchange the code for tokens:
-     `curl -X POST https://www.upwork.com/api/v3/oauth2/token -d grant_type=authorization_code -d client_id=<client id> -d client_secret=<secret> -d redirect_uri=<callback URL> -d code=<code>`
-  3. Set `UPWORK_REFRESH_TOKEN` to the `refresh_token` of the answer. The API renews access tokens itself and stores
-     every newer refresh token; authorize again only when Upwork rejects it (unused for two weeks).
 
 ## Platform account connections
 
@@ -30,11 +22,6 @@ decisions on its bids. This needs an OAuth app, reviewed by Freelancer.com befor
 2. Once it is approved, set `FREELANCER_CLIENT_ID` and `FREELANCER_CLIENT_SECRET`, and `PLATFORM_TOKEN_KEY` to 32
    random bytes in base64 (`openssl rand -base64 32`), which encrypts the stored tokens. Keep the key: tokens stored
    under another key cannot be read, and every account must be connected again.
-
-Upwork accounts are connected the same way with the Upwork API key: give the key the permissions "Messaging -
-Read-Only Access", "Common Entities - Read-Only Access" and "Client Proposals - Read And Write Access" (proposals
-are only read; Upwork has no read-only permission for them) and the callback URL
-`<web address>/connections/upwork/callback`, then set `UPWORK_ACCOUNT_CONNECTIONS=true` (and `PLATFORM_TOKEN_KEY`).
 
 ## Mobile app
 
@@ -61,16 +48,17 @@ the app needs a development build with your own Expo and Firebase projects:
 
 ## Forwarded platform e-mails
 
-Fiverr, Bionluk and Arc.dev are read from their notification e-mails
-([ADR 0012](adr/0012-platforms-without-api-via-forwarded-notification-emails.md)). Each workspace has an inbox
-address, shown on the web app's **Platform e-mails** page; a forwarding rule in your mailbox sends the platforms'
-notification e-mails there.
+Upwork, Fiverr, Bionluk and Arc.dev are read from their notification e-mails
+([ADR 0012](adr/0012-platforms-without-api-via-forwarded-notification-emails.md),
+[ADR 0017](adr/0017-upwork-through-forwarded-notification-emails.md)). Each workspace has an inbox address, shown on
+the web app's **Platform e-mails** page; a forwarding rule in your mailbox sends the platforms' notification e-mails
+there.
 
 - The platform is recognized by the sender, so the rule must keep the original sender: in Outlook use **Redirect to**
   (**Forward to** sends the mail as yourself); Gmail's forwarding keeps it.
-- The platforms only send what you have switched on: keep their e-mail notifications enabled, and keep your gigs and
-  listings active (Fiverr sends buyer briefs only for active gigs). Fiverr has no job board, so its e-mails bring
-  messages, orders and briefs rather than jobs.
+- The platforms only send what you have switched on: keep their e-mail notifications enabled, keep your gigs and
+  listings active (Fiverr sends buyer briefs only for active gigs), and turn on e-mail alerts for your saved Upwork job
+  searches. Fiverr has no job board, so its e-mails bring messages, orders and briefs rather than jobs.
 - Jobs read from your e-mails are visible only in your workspace.
 - The address domain is `INBOUND_MAIL_DOMAIN`. In production a mail routing service (Cloudflare Email Routing with an
   Email Worker, see [Production](architecture.md#production)) receives mail for that domain and posts each raw message
