@@ -71,8 +71,8 @@ the [decision records](docs/adr).
 | Pattern | Where |
 |---|---|
 | Ports and adapters | Every module: use cases depend on `port.out` interfaces, adapters implement them |
-| Strategy + registry | One adapter per platform; `PlatformRegistry` selects it by platform and answers which capabilities it has |
-| Interface segregation (capability ports) | `JobSource`, `MessageSource`, `NotificationSource`, `ProposalStatusTracker`, `AccountConnector`: a platform implements only what it supports |
+| Strategy + registry | One adapter per platform and capability, for its API or its forwarded e-mails; `PlatformRegistry` selects it by platform and answers which capabilities it has |
+| Interface segregation (capability ports) | `JobSource`, `MessageSource`, `ProposalStatusTracker`, `AccountConnector`, `MailSource`: a platform implements only what it supports |
 | Anti-corruption layer | A translator per platform maps API payloads to the canonical model; the raw payload is kept as JSONB so mappings can be re-applied |
 | Chain of parsers | `PlatformMailParser`s per platform; the first that understands a forwarded e-mail reads it, unknown mails become notices |
 | Transactional outbox + idempotent consumer | Spring Modulith event publication registry; handlers de-duplicate by natural keys |

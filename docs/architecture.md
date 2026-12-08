@@ -47,19 +47,23 @@ flowchart LR
 
 Patterns in the `platform` module (reasons in [ADR 0010](adr/0010-architecture-style-and-platform-patterns.md)):
 
-- **Capability ports (interface segregation):** `JobSource`, `MessageSource`, `NotificationSource`,
-  `ProposalSubmitter`, `ProposalStatusTracker`, `AccountConnector`. Each platform adapter implements only the capabilities the platform supports.
+- **Capability ports (interface segregation):** `JobSource`, `MessageSource`, `ProposalStatusTracker` and
+  `AccountConnector` for platform APIs, `MailSource` and `PlatformMailParser` for forwarded e-mails;
+  `ProposalSubmitter` (planned). Each platform adapter implements only the capabilities the platform supports.
 - **Strategy + registry:** every adapter is a strategy for its ports; `PlatformRegistry` selects it by
-  `PlatformCode` and answers which capabilities a platform has. Adding a platform means adding an adapter.
+  `PlatformCode` and answers which capabilities a platform has. A platform's adapters live in its own package
+  (`adapter.out.<platform>`), so adding a platform, or moving one between its API and its e-mails, changes that
+  package; outside it, only the `PlatformCode` constant and the platform's name in the translations.
 - **Anti-corruption layer:** a translator per platform maps platform data to the canonical `JobListing` model. The raw
   payload is kept (JSONB) so mappings can be fixed and re-applied.
-- **Decorators** around adapters for rate limiting (Redis token bucket), retries, circuit breaking and OAuth token
-  refresh, so adapters contain only platform logic.
-- **Factory** for API clients configured with one connection's credentials.
-- **Mail parsers:** a `PlatformMailParser` (strategy) reads one kind of notification e-mail of a platform into the
-  same canonical model, so the rest of the system does not know whether a job came from an API or from an e-mail.
-  `PlatformRegistry` holds any number of parsers per platform; the first one that understands a mail reads it. A mail
-  no parser understands is shown as a notice. The parsers for Fiverr, Bionluk and Arc.dev mails are (planned).
+- **Decorators** around adapters for rate limiting, retries and circuit breaking (planned), so adapters contain only
+  platform logic.
+- **Mail sources and parsers:** a platform read from e-mail has a `MailSource` with the domains it sends from and its
+  site; `PlatformRegistry` assigns each forwarded mail to the platform of the most specific matching sender domain. A
+  `PlatformMailParser` (strategy) reads one kind of notification e-mail of a platform into the same canonical model,
+  so the rest of the system does not know whether a job came from an API or from an e-mail. A platform has any
+  number of parsers; the first one that understands a mail reads it, and a mail no parser understands is shown as a
+  notice. The parsers for Fiverr, Bionluk and Arc.dev mails are (planned).
 
 ### Job sync
 
@@ -92,8 +96,8 @@ Platforms with a job API are polled by the `platform` module (`JobSyncUseCase`, 
   `POST /api/v1/inbound-mail` with the envelope recipient in `X-Envelope-To` and the shared secret
   (`INBOUND_MAIL_SECRET`) as bearer token. The webhook has its own security filter chain, because the caller is a
   service, not a user.
-- The sender's domain names the platform. Every mail is stored once per Message-ID with its raw message
-  (`platform.inbound_mails`) and listed for the workspace (`/api/v1/inbound-mails`) as `processed`,
+- The sender's domain names the platform (its `MailSource`). Every mail is stored once per Message-ID with its raw
+  message (`platform.inbound_mails`) and listed for the workspace (`/api/v1/inbound-mails`) as `processed`,
   `unrecognized` (platform known, no parser understands the mail) or `unknown_sender`.
 - The platform's mail parsers read the mail in the same transaction. Each job in it is published as a
   `JobDiscovered` event with the workspace as its owner, so it becomes a private job of that workspace and is matched

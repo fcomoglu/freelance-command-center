@@ -7,13 +7,13 @@ import com.freelancecommandcenter.platform.api.PlatformNotification;
 import com.freelancecommandcenter.platform.application.port.out.InboundMailStore;
 import com.freelancecommandcenter.platform.application.port.out.MailInboxRepository;
 import com.freelancecommandcenter.platform.application.port.out.MailReader;
+import com.freelancecommandcenter.platform.application.port.out.MailSource;
 import com.freelancecommandcenter.platform.application.port.out.PlatformMailParser;
 import com.freelancecommandcenter.platform.application.port.out.PlatformMailParser.ParsedMail;
 import com.freelancecommandcenter.platform.domain.InboundMail;
 import com.freelancecommandcenter.platform.domain.InboundMail.Status;
 import com.freelancecommandcenter.platform.domain.MailInbox;
 import com.freelancecommandcenter.platform.domain.MailMessage;
-import com.freelancecommandcenter.platform.domain.MailSenders;
 import com.freelancecommandcenter.shared.id.Uuids;
 import com.freelancecommandcenter.shared.id.WorkspaceId;
 import com.freelancecommandcenter.shared.platform.PlatformCode;
@@ -89,7 +89,8 @@ public class ReceiveMailUseCase {
         WorkspaceId workspace = inbox.get().workspaceId();
         MailMessage message = reader.read(raw);
         Instant now = clock.instant();
-        Optional<PlatformCode> platform = MailSenders.platformOf(message.sender());
+        Optional<MailSource> source = platforms.mailSourceOf(message.sender());
+        Optional<PlatformCode> platform = source.map(MailSource::platform);
         Optional<ParsedMail> parsed = platform.flatMap(code -> parse(code, message, now));
         Status status = platform.isEmpty()
                 ? Status.UNKNOWN_SENDER
@@ -108,7 +109,7 @@ public class ReceiveMailUseCase {
         if (!mails.save(mail, raw)) {
             return Outcome.DUPLICATE;
         }
-        ParsedMail content = parsed.or(() -> platform.map(code -> notice(code, messageId, message, now)))
+        ParsedMail content = parsed.or(() -> source.map(known -> notice(known, messageId, message, now)))
                 .orElseGet(() -> new ParsedMail(List.of(), List.of(), List.of()));
         content.jobs().forEach(listing -> events.publishEvent(new JobDiscovered(listing, workspace)));
         content.messages().forEach(item -> events.publishEvent(new MessageReceived(item, workspace)));
@@ -138,14 +139,14 @@ public class ReceiveMailUseCase {
      * Shows a platform mail that no parser understands as it is: its subject and the start of its text, linked to the
      * platform's site. The mail stays unrecognized, so a parser written later can read it again.
      */
-    private static ParsedMail notice(PlatformCode platform, String messageId, MailMessage message, Instant receivedAt) {
+    private static ParsedMail notice(MailSource source, String messageId, MailMessage message, Instant receivedAt) {
         return ParsedMail.ofNotifications(List.of(new PlatformNotification(
-                platform,
+                source.platform(),
                 messageId,
                 PlatformNotification.Kind.NOTICE,
                 message.subject().strip(),
                 message.excerpt(NOTICE_EXCERPT_LENGTH),
-                MailSenders.siteOf(platform),
+                source.site(),
                 message.sentAt().orElse(receivedAt))));
     }
 

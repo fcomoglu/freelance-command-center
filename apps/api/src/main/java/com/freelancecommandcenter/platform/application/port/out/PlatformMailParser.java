@@ -11,9 +11,9 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Reads one kind of notification e-mail of a platform that has no API (ADR 0012), such as a job alert, a message notice
- * or an order notice, into the platform-neutral model. A platform can have several parsers; a mail is read by the first one that
- * understands it.
+ * Reads one kind of notification e-mail of a platform read from e-mail ({@link MailSource}), such as a job alert, a
+ * message notice or an order notice, into the platform-neutral model. A platform can have several parsers; a mail is
+ * read by the first one that understands it.
  */
 public interface PlatformMailParser {
 

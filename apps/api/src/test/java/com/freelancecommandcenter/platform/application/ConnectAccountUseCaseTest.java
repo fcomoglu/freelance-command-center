@@ -36,7 +36,7 @@ class ConnectAccountUseCaseTest {
     private final StubConnector connector = new StubConnector();
     private final Set<UserId> verifiedUsers = new HashSet<>(Set.of(CALLER.userId()));
     private final ConnectAccountUseCase connecting = new ConnectAccountUseCase(
-            new PlatformRegistry(List.of(), List.of(), List.of(connector), List.of(), List.of()),
+            new PlatformRegistry(List.of(), List.of(), List.of(), List.of(connector), List.of(), List.of()),
             connections,
             userId -> verifiedUsers.contains(userId),
             TestProperties.platform(),
