@@ -15,6 +15,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import java.time.Instant;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -36,11 +37,11 @@ class MailInboxController {
 
     @Operation(
             summary = "The workspace's address for forwarded platform e-mails",
-            description = "Fiverr, Bionluk and Arc.dev are read from their notification e-mails, forwarded here.",
+            description = "Platforms without API access are read from their notification e-mails, forwarded here.",
             security = @SecurityRequirement(name = "bearer"))
     @GetMapping("/api/v1/mail-inbox")
     MailInboxResponse get(AuthenticatedUser caller) {
-        return new MailInboxResponse(inbox.address(caller.workspaceId()));
+        return response(inbox.address(caller.workspaceId()));
     }
 
     @Operation(
@@ -49,7 +50,7 @@ class MailInboxController {
             security = @SecurityRequirement(name = "bearer"))
     @PostMapping("/api/v1/mail-inbox/renewal")
     MailInboxResponse renew(AuthenticatedUser caller) {
-        return new MailInboxResponse(inbox.renew(caller.workspaceId()));
+        return response(inbox.renew(caller.workspaceId()));
     }
 
     @Operation(summary = "Mails the address received, newest first", security = @SecurityRequirement(name = "bearer"))
@@ -61,6 +62,14 @@ class MailInboxController {
         return PageResponse.from(
                 mails.list(caller.workspaceId(), cursor.map(KeysetCursor::decode), limit),
                 MailInboxController::toResponse);
+    }
+
+    private MailInboxResponse response(String address) {
+        return new MailInboxResponse(
+                address,
+                inbox.platforms().stream()
+                        .map(platform -> new MailPlatformResponse(platform.platform(), platform.senderDomains()))
+                        .toList());
     }
 
     private static InboundMailResponse toResponse(InboundMail mail) {
@@ -75,8 +84,21 @@ class MailInboxController {
 
     @Schema(
             name = "MailInbox",
-            requiredProperties = {"address"})
-    record MailInboxResponse(String address) {}
+            requiredProperties = {"address", "platforms"})
+    record MailInboxResponse(
+            String address,
+
+            @Schema(description = "The platforms whose e-mails forwarded to the address are read")
+            List<MailPlatformResponse> platforms) {}
+
+    @Schema(
+            name = "MailPlatform",
+            requiredProperties = {"platform", "senderDomains"})
+    record MailPlatformResponse(
+            PlatformCode platform,
+
+            @Schema(description = "The domains the platform sends its e-mails from; their subdomains count too")
+            List<String> senderDomains) {}
 
     @Schema(
             name = "InboundMail",

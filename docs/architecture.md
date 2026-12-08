@@ -84,7 +84,9 @@ Platforms with a job API are polled by the `platform` module (`JobSyncUseCase`, 
 ### Forwarded platform e-mails
 
 - Each workspace has an inbox address (`/api/v1/mail-inbox`) whose local part is a random secret on the inbound
-  domain (`INBOUND_MAIL_DOMAIN`); it can be replaced, and mail to a replaced address is dropped.
+  domain (`INBOUND_MAIL_DOMAIN`); it can be replaced, and mail to a replaced address is dropped. The response also
+  names the platforms read from e-mail with their sender domains, so the forwarding instructions of the clients need
+  no change when a platform is added.
 - A mail routing service (Cloudflare Email Routing with an Email Worker, see [Production](#production)) receives
   mail for the inbound domain and posts the raw MIME message to
   `POST /api/v1/inbound-mail` with the envelope recipient in `X-Envelope-To` and the shared secret

@@ -1,5 +1,5 @@
 import { type components, unwrap } from '@fcc/api-client';
-import { formatRelativeTime } from '@fcc/i18n';
+import { formatList, formatRelativeTime } from '@fcc/i18n';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -22,13 +22,27 @@ const statusTones: Record<InboundMail['status'], string> = {
   unknown_sender: 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300',
 };
 
+function useMailInbox() {
+  return useQuery({
+    queryKey: inboxKey,
+    queryFn: ({ signal }) => unwrap(api.fetchClient.GET('/api/v1/mail-inbox', { signal })),
+  });
+}
+
 export function PlatformMailPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const language = i18n.resolvedLanguage ?? 'en';
+  const inbox = useMailInbox();
+  const platforms = inbox.data?.platforms.map(({ platform }) => t(`platforms.${platform}`));
 
   return (
     <section className="mx-auto flex max-w-3xl flex-col gap-4">
       <h1 className="text-2xl font-semibold">{t('platformMail.title')}</h1>
-      <p className="text-sm text-gray-600 dark:text-gray-400">{t('platformMail.intro')}</p>
+      {platforms && (
+        <p className="text-sm text-gray-600 dark:text-gray-400">
+          {t('platformMail.intro', { platforms: formatList(platforms, language) })}
+        </p>
+      )}
       <InboxAddress />
       <RecentMails />
     </section>
@@ -36,13 +50,11 @@ export function PlatformMailPage() {
 }
 
 function InboxAddress() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const language = i18n.resolvedLanguage ?? 'en';
   const queryClient = useQueryClient();
   const [copied, setCopied] = useState(false);
-  const inbox = useQuery({
-    queryKey: inboxKey,
-    queryFn: ({ signal }) => unwrap(api.fetchClient.GET('/api/v1/mail-inbox', { signal })),
-  });
+  const inbox = useMailInbox();
   const renew = useMutation({
     mutationFn: () => unwrap(api.fetchClient.POST('/api/v1/mail-inbox/renewal')),
     onSuccess: (renewed) => {
@@ -61,20 +73,29 @@ function InboxAddress() {
     <div className="flex flex-col gap-4 rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
       <h2 className="text-sm font-medium">{t('platformMail.address')}</h2>
       {inbox.data && (
-        <div className="flex flex-wrap items-center gap-2">
-          <code className="rounded bg-gray-100 px-3 py-2 text-sm break-all dark:bg-gray-800">
-            {inbox.data.address}
-          </code>
-          <Button variant="secondary" onClick={() => void copy(inbox.data.address)}>
-            {copied ? t('platformMail.copied') : t('platformMail.copy')}
-          </Button>
-        </div>
+        <>
+          <div className="flex flex-wrap items-center gap-2">
+            <code className="rounded bg-gray-100 px-3 py-2 text-sm break-all dark:bg-gray-800">
+              {inbox.data.address}
+            </code>
+            <Button variant="secondary" onClick={() => void copy(inbox.data.address)}>
+              {copied ? t('platformMail.copied') : t('platformMail.copy')}
+            </Button>
+          </div>
+          <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm text-gray-600 dark:text-gray-400">
+            <li>{t('platformMail.steps.rule')}</li>
+            <li>
+              {t('platformMail.steps.senders', {
+                domains: formatList(
+                  inbox.data.platforms.flatMap((platform) => platform.senderDomains),
+                  language,
+                ),
+              })}
+            </li>
+            <li>{t('platformMail.steps.check')}</li>
+          </ol>
+        </>
       )}
-      <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm text-gray-600 dark:text-gray-400">
-        <li>{t('platformMail.steps.rule')}</li>
-        <li>{t('platformMail.steps.senders')}</li>
-        <li>{t('platformMail.steps.check')}</li>
-      </ol>
       {error && <Alert tone="error">{describeError(error, t).message}</Alert>}
       <div className="flex flex-col gap-1 border-t border-gray-200 pt-4 dark:border-gray-800">
         <p className="text-xs text-gray-500 dark:text-gray-400">{t('platformMail.renewHint')}</p>

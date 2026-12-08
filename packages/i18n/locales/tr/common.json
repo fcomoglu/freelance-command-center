@@ -185,13 +185,13 @@
   },
   "platformMail": {
     "title": "Platform e-postaları",
-    "intro": "Fiverr, Bionluk ve Arc.dev'in iş ilanı ve mesajlar için bir API'si yok; bu yüzden gelen kutuna bildirim e-postalarıyla ulaşırlar. Bu e-postaları aşağıdaki kişisel adresine yönlendir.",
+    "intro": "{{platforms}} bir API ile okunamadığı için gelen kutuna bildirim e-postalarıyla ulaşır. Bu e-postaları aşağıdaki kişisel adresine yönlendir.",
     "address": "Yönlendirme adresin",
     "copy": "Kopyala",
     "copied": "Kopyalandı",
     "steps": {
       "rule": "E-posta hesabında bu adrese, e-postaları asıl göndereniyle ileten bir kural oluştur: Outlook'ta “Yeniden yönlendir” (“İlet” değil), Gmail'de otomatik yönlendirme.",
-      "senders": "Kuralı yalnızca fiverr.com, bionluk.com ve arc.dev adreslerinden gelen e-postalarla sınırla; başka hiçbir e-posta hesabından çıkmasın.",
+      "senders": "Kuralı yalnızca {{domains}} adreslerinden gelen e-postalarla sınırla; başka hiçbir e-posta hesabından çıkmasın.",
       "check": "Yönlendirilen e-postalar birkaç saniye içinde aşağıdaki listede görünür."
     },
     "renewHint": "Bu adresi bilen herkes gelen kutuna e-posta gönderebilir. Adres başkalarının eline geçtiyse yenile ve yönlendirme kuralını güncelle; eski adrese gelen e-postalar atılır.",

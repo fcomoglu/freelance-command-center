@@ -68,6 +68,11 @@ public class PlatformRegistry {
         return List.copyOf(jobSources.values());
     }
 
+    /** The platforms read from e-mail, in {@link PlatformCode} order. */
+    public List<MailSource> mailSources() {
+        return List.copyOf(mailSources.values());
+    }
+
     /** The platform read from e-mail whose sender domains include the domain of the address. */
     public Optional<MailSource> mailSourceOf(String senderAddress) {
         return mailSenders.platformOf(senderAddress).map(mailSources::get);

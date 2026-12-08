@@ -7,6 +7,7 @@ import { ok, renderScreen } from '../test-support';
 import { PlatformMailPage } from './platform-mail';
 
 type InboundMail = components['schemas']['InboundMail'];
+type MailInbox = components['schemas']['MailInbox'];
 
 const api = vi.hoisted(() => ({ GET: vi.fn(), POST: vi.fn() }));
 vi.mock('../api', () => ({ api: { fetchClient: api } }));
@@ -27,10 +28,18 @@ const fromElsewhere: InboundMail = {
   receivedAt: new Date(Date.now() - 3600_000).toISOString(),
 };
 
+const inbox = (address: string): MailInbox => ({
+  address,
+  platforms: [
+    { platform: 'upwork', senderDomains: ['upwork.com'] },
+    { platform: 'fiverr', senderDomains: ['fiverr.com'] },
+  ],
+});
+
 function serve(mails: InboundMail[]) {
   api.GET.mockImplementation(async (path: string) =>
     path === '/api/v1/mail-inbox'
-      ? ok({ address: 'ws-1a2b3c@inbound.example.com' })
+      ? ok(inbox('ws-1a2b3c@inbound.example.com'))
       : ok({ items: mails, nextCursor: null }),
   );
 }
@@ -54,9 +63,25 @@ describe('PlatformMailPage', () => {
     expect(await screen.findByRole('button', { name: 'Copied' })).toBeTruthy();
   });
 
+  it('names the platforms read from e-mail and the domains to forward', async () => {
+    serve([]);
+    await renderScreen(<PlatformMailPage />);
+
+    expect(
+      await screen.findByText(
+        'Upwork and Fiverr cannot be read through an API, so they reach your inbox through their notification e-mails. Forward those e-mails to your personal address below.',
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Limit the rule to mail from upwork.com and fiverr.com, so no other mail leaves your mailbox.',
+      ),
+    ).toBeTruthy();
+  });
+
   it('replaces a leaked address', async () => {
     serve([]);
-    api.POST.mockResolvedValue(ok({ address: 'ws-9z8y7x@inbound.example.com' }));
+    api.POST.mockResolvedValue(ok(inbox('ws-9z8y7x@inbound.example.com')));
     await renderScreen(<PlatformMailPage />);
     await screen.findByText('ws-1a2b3c@inbound.example.com');
 

@@ -7,6 +7,7 @@ import com.freelancecommandcenter.platform.application.port.out.MailSource;
 import com.freelancecommandcenter.platform.application.port.out.PlatformMailParser;
 import com.freelancecommandcenter.platform.domain.MailMessage;
 import com.freelancecommandcenter.shared.platform.PlatformCode;
+import java.net.URI;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -20,6 +21,16 @@ class PlatformRegistryTest {
 
         assertThat(registry.mailSourceOf("jobs@mail.arc.dev")).contains(TestMailSource.ARC_DEV);
         assertThat(registry.mailSourceOf("friend@example.com")).isEmpty();
+    }
+
+    @Test
+    void theMailSourcesComeInPlatformOrder() {
+        TestMailSource upwork =
+                new TestMailSource(PlatformCode.UPWORK, List.of("upwork.com"), URI.create("https://www.upwork.com"));
+
+        PlatformRegistry registry = registry(List.of(TestMailSource.ARC_DEV, upwork), List.of());
+
+        assertThat(registry.mailSources()).containsExactly(upwork, TestMailSource.ARC_DEV);
     }
 
     @Test
