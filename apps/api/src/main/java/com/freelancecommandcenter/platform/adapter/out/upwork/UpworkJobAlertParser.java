@@ -15,12 +15,16 @@ import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
 import org.springframework.stereotype.Component;
 
 /**
- * Reads Upwork's job alert ("New job alert: <title>", sent to Freelancer Plus members) from its plain-text part: the
- * title line with the job's link, the budget line ({@code Hourly: $10.00 - $60.00 · ...} or {@code Fixed: $500.00 ·
- * ...}), the start of the description up to "... more", and the skills.
+ * Reads Upwork's job alert ("New job alert: <title>", sent to Freelancer Plus members): the job's title and link, the
+ * budget, the start of the description up to "more", and the skills. Upwork's own plain-text part is read first; a
+ * mailbox that redirects the mail can replace it with its own rendering (Outlook does), and then the HTML part, which
+ * it keeps, is read.
  */
 @Component
 class UpworkJobAlertParser implements PlatformMailParser {
@@ -36,6 +40,10 @@ class UpworkJobAlertParser implements PlatformMailParser {
     private static final Pattern SKILL_LINE = Pattern.compile("(.+?): https://\\S+");
     private static final String TRUNCATED = "...";
 
+    private static final Pattern JOB_LINK = Pattern.compile("(https://www\\.upwork\\.com/jobs/(~\\w+))\\?.*");
+    private static final Pattern HTML_BUDGET =
+            Pattern.compile("(Hourly|Fixed-price) • \\$([\\d,]+(?:\\.\\d+)?)(?: - \\$([\\d,]+(?:\\.\\d+)?))?");
+
     @Override
     public PlatformCode platform() {
         return PlatformCode.UPWORK;
@@ -43,11 +51,19 @@ class UpworkJobAlertParser implements PlatformMailParser {
 
     @Override
     public Optional<ParsedMail> parse(MailMessage mail, Instant receivedAt) {
-        if (!mail.subject().startsWith(SUBJECT_PREFIX) || mail.text().isEmpty()) {
+        if (!mail.subject().startsWith(SUBJECT_PREFIX)) {
             return Optional.empty();
         }
-        List<String> lines =
-                Arrays.stream(mail.text().get().split("\\R")).map(String::strip).toList();
+        Instant sentAt = mail.sentAt().orElse(receivedAt);
+        String subject = mail.subject().substring(SUBJECT_PREFIX.length());
+        return mail.text()
+                .flatMap(text -> fromText(text, subject, sentAt))
+                .or(() -> mail.html().flatMap(html -> fromHtml(html, subject, sentAt)))
+                .map(job -> ParsedMail.ofJobs(List.of(job)));
+    }
+
+    private static Optional<JobListing> fromText(String text, String subject, Instant sentAt) {
+        List<String> lines = Arrays.stream(text.split("\\R")).map(String::strip).toList();
         int titleIndex = -1;
         Matcher title = null;
         for (int i = 0; i < lines.size() && title == null; i++) {
@@ -60,17 +76,16 @@ class UpworkJobAlertParser implements PlatformMailParser {
         if (title == null) {
             return Optional.empty();
         }
-        Instant sentAt = mail.sentAt().orElse(receivedAt);
         List<String> rest = lines.subList(titleIndex + 1, lines.size());
         Optional<Matcher> budgetLine =
                 rest.stream().map(BUDGET_LINE::matcher).filter(Matcher::matches).findFirst();
         int skills = rest.indexOf("Skills:");
         int descriptionStart =
                 budgetLine.map(line -> rest.indexOf(line.group()) + 1).orElse(0);
-        return Optional.of(ParsedMail.ofJobs(List.of(new JobListing(
+        return Optional.of(new JobListing(
                 PlatformCode.UPWORK,
                 title.group(3),
-                title(title.group(1), mail.subject().substring(SUBJECT_PREFIX.length())),
+                title(title.group(1), subject),
                 description(rest.subList(descriptionStart, skills < descriptionStart ? rest.size() : skills)),
                 URI.create(title.group(2)),
                 budgetLine.flatMap(UpworkJobAlertParser::budget).orElse(null),
@@ -78,7 +93,48 @@ class UpworkJobAlertParser implements PlatformMailParser {
                 null,
                 null,
                 sentAt,
-                sentAt))));
+                sentAt));
+    }
+
+    /**
+     * The job card of the HTML part: the title link ({@code link=title}), the budget ("Hourly • $10.00 - $60.00",
+     * "Fixed-price • $500.00"), the description ending in the {@code link=more} link, and the skills as search links.
+     */
+    private static Optional<JobListing> fromHtml(String html, String subject, Instant sentAt) {
+        Document document = Jsoup.parse(html);
+        Element titleLink = document.selectFirst("a[href*=/jobs/~][href*=link=title]");
+        Matcher link = titleLink == null ? null : JOB_LINK.matcher(titleLink.attr("href"));
+        if (link == null || !link.matches()) {
+            return Optional.empty();
+        }
+        Optional<Matcher> budget = document.select("div").stream()
+                .map(element -> HTML_BUDGET.matcher(visibleText(element)))
+                .filter(Matcher::matches)
+                .findFirst();
+        Element moreLink = document.selectFirst("a[href*=/jobs/~][href*=link=more]");
+        String description = moreLink == null || moreLink.parent() == null
+                ? ""
+                : visibleText(moreLink.parent()).replaceFirst("\\s*more$", "");
+        List<String> skills = document.select("a[href*=/search/jobs/]").stream()
+                .map(UpworkJobAlertParser::visibleText)
+                .filter(skill -> !skill.isEmpty() && !skill.startsWith("+"))
+                .toList();
+        return Optional.of(new JobListing(
+                PlatformCode.UPWORK,
+                link.group(2),
+                title(visibleText(titleLink), subject),
+                description,
+                URI.create(link.group(1)),
+                budget.flatMap(UpworkJobAlertParser::budget).orElse(null),
+                skills,
+                null,
+                null,
+                sentAt,
+                sentAt));
+    }
+
+    private static String visibleText(Element element) {
+        return element.text().replace('\u00a0', ' ').replaceAll("\\s+", " ").strip();
     }
 
     /**

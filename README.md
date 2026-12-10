@@ -130,7 +130,7 @@ the [decision records](docs/adr).
 
 | Part | Technology |
 |---|---|
-| Backend | Java 25, Spring Boot 4, Spring Modulith, Spring Security, Spring Data JPA, Hibernate, Flyway, SubEthaSMTP |
+| Backend | Java 25, Spring Boot 4, Spring Modulith, Spring Security, Spring Data JPA, Hibernate, Flyway, SubEthaSMTP, jsoup |
 | Data | PostgreSQL 18 (one schema per module), Redis 8 |
 | AI (planned) | Claude via the official Anthropic Java SDK, behind a port |
 | Web | React 19, TypeScript, Vite, TanStack Router and Query, Tailwind CSS, i18next |
