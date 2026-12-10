@@ -1,4 +1,10 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react';
+import type {
+  ButtonHTMLAttributes,
+  InputHTMLAttributes,
+  ReactNode,
+  SelectHTMLAttributes,
+  TextareaHTMLAttributes,
+} from 'react';
 import { useId } from 'react';
 
 /** Small set of styled primitives; screens compose these instead of repeating utility classes. */
@@ -67,7 +73,34 @@ export function TextField({ label, hint, error, ...input }: TextFieldProps) {
   );
 }
 
-/** A select with the field look; the label is the caller's. */
+type TextAreaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
+  label: string;
+  hint?: string;
+};
+
+/** A multi-line text field with the same look as `TextField`. */
+export function TextArea({ label, hint, ...textarea }: TextAreaProps) {
+  const id = useId();
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-sm font-medium">
+        {label}
+      </label>
+      <textarea
+        id={id}
+        aria-describedby={hint ? `${id}-hint` : undefined}
+        className="min-h-40 rounded-xl border border-line-strong bg-surface px-3 py-2 text-sm leading-relaxed outline-none focus:border-accent focus:ring-2 focus:ring-accent/30"
+        {...textarea}
+      />
+      {hint && (
+        <p id={`${id}-hint`} className="text-sm text-muted">
+          {hint}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /**
  * Drops the browser's own arrow, which Chrome on Windows draws in a separate box with its own hover color, for one in
  * the theme's colors.

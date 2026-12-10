@@ -9,7 +9,8 @@
     "settings": "Ayarlar",
     "jobAlerts": "İlan bildirimleri",
     "platformMail": "Platform e-postaları",
-    "notifications": "Bildirimler"
+    "notifications": "Bildirimler",
+    "profile": "Profil"
   },
   "platforms": {
     "freelancer": "Freelancer.com",
@@ -131,6 +132,9 @@
     },
     "server": {
       "error": "Bizim tarafımızda bir sorun oluştu. Lütfen biraz sonra tekrar dene."
+    },
+    "profile": {
+      "text_too_long": "Profil en fazla 8.000 karakter olabilir."
     }
   },
   "jobAlerts": {
@@ -152,6 +156,14 @@
     "disablePush": "Bildirimleri kapat",
     "pushDenied": "Bildirimler engelli. Telefon ayarlarından bu uygulamaya izin ver.",
     "pushUnsupported": "Bildirimler burada çalışmaz: Expo Go değil, gerçek telefonda kurulu uygulama gerekir."
+  },
+  "profile": {
+    "title": "Profil",
+    "intro": "Deneyimini, öne çıkan projelerini ve ücret beklentini kendi cümlelerinle anlat. Teklif taslakları bu metinden yazılır; buradaki hiçbir şey platformlarla paylaşılmaz.",
+    "label": "Hakkında",
+    "hint": "CV'nden ya da platform profilinden kopyalayabilirsin. {{used}} / {{max}} karakter.",
+    "save": "Profili kaydet",
+    "saved": "Profil kaydedildi."
   },
   "notifications": {
     "title": "Bildirimler",

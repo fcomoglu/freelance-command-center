@@ -20,6 +20,7 @@ React Native clients on a generated, typed API contract, and a containerized pro
 | **Job alerts:** keyword filters per workspace, push notifications for matching jobs | done (Android) |
 | **Unified messages:** conversations from every platform in one list, with unread state and push notifications; replies are written on the platform | in progress (parsers for the message e-mails are next) |
 | **Bid and platform notifications:** decisions on your proposals and platform notices in one feed | in progress (every forwarded platform e-mail appears as a notice; proposal decisions need their parsers) |
+| **Profile:** your experience, projects and rates in your own words, the input of proposal drafts; never shared with the platforms | done |
 | **AI fit score** for every job, based on your profile, with the reasons behind the score | planned |
 | **Proposal drafts** in the job's language, with a suggested price; you review and approve before anything is sent | planned |
 | **Multi-language UI** (English, Turkish), on the web and on mobile | done |

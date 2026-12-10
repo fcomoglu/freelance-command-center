@@ -1,6 +1,6 @@
 # 11. Product focus: one inbox for jobs, messages and notifications
 
-- Status: accepted
+- Status: accepted; the imported profile is superseded by [ADR 0021](0021-profile-written-by-the-user.md)
 - Date: 2026-11-20
 
 ## Context

@@ -257,9 +257,9 @@ export interface paths {
          * The workspace's job filter
          * @description Decides which new jobs are notified. Without keywords no job is notified.
          */
-        get: operations["get"];
+        get: operations["get_1"];
         /** Replace the workspace's job filter */
-        put: operations["change"];
+        put: operations["change_1"];
         post?: never;
         delete?: never;
         options?: never;
@@ -298,7 +298,7 @@ export interface paths {
          * The workspace's address for forwarded platform e-mails
          * @description The platforms are read from their notification e-mails, forwarded here.
          */
-        get: operations["get_1"];
+        get: operations["get_2"];
         put?: never;
         post?: never;
         delete?: never;
@@ -412,6 +412,27 @@ export interface paths {
          * @description Read state is kept by the application; the platform is not told.
          */
         post: operations["markRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The workspace's profile
+         * @description Empty until the user writes one.
+         */
+        get: operations["get"];
+        /** Replace the workspace's profile */
+        put: operations["change"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -589,6 +610,14 @@ export interface components {
         };
         PasswordResetRequest: {
             email: string;
+        };
+        Profile: {
+            /** @description Without surrounding white space; empty when the user has not written one */
+            text: string;
+        };
+        ProfileRequest: {
+            /** @description Experience, projects and rates in the user's own words; empty removes the profile */
+            text: string;
         };
         RefreshRequest: {
             /** @description Required for clients without a browser origin */
@@ -934,7 +963,7 @@ export interface operations {
             };
         };
     };
-    get: {
+    get_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -954,7 +983,7 @@ export interface operations {
             };
         };
     };
-    change: {
+    change_1: {
         parameters: {
             query?: never;
             header?: never;
@@ -1004,7 +1033,7 @@ export interface operations {
             };
         };
     };
-    get_1: {
+    get_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -1141,6 +1170,50 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Profile"];
+                };
+            };
+        };
+    };
+    change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Profile"];
+                };
             };
         };
     };

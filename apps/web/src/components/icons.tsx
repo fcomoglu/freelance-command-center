@@ -46,6 +46,13 @@ export const JobAlertsIcon = () => (
   </Icon>
 );
 
+export const ProfileIcon = () => (
+  <Icon>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21a8 8 0 0 1 16 0" />
+  </Icon>
+);
+
 export const PlatformMailIcon = () => (
   <Icon>
     <rect x="3" y="5" width="18" height="14" rx="2" />

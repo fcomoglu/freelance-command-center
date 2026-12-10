@@ -10,6 +10,7 @@ import {
   MessagesIcon,
   NotificationsIcon,
   PlatformMailIcon,
+  ProfileIcon,
   SignOutIcon,
 } from '../components/icons';
 import { LanguageSelect } from '../components/language-select';
@@ -21,6 +22,7 @@ const navItems = [
   { to: '/messages', label: 'nav.messages', Icon: MessagesIcon },
   { to: '/notifications', label: 'nav.notifications', Icon: NotificationsIcon },
   { to: '/job-alerts', label: 'nav.jobAlerts', Icon: JobAlertsIcon },
+  { to: '/profile', label: 'nav.profile', Icon: ProfileIcon },
   { to: '/platform-mail', label: 'nav.platformMail', Icon: PlatformMailIcon },
 ] as const;
 

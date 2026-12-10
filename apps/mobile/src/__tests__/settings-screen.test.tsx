@@ -29,7 +29,10 @@ function account(emailVerified: boolean) {
 }
 
 beforeEach(() => {
-  mocked.fetchClient.GET.mockResolvedValue(ok({ keywords: ['java'], platforms: ['freelancer'] }));
+  mocked.fetchClient.GET.mockImplementation((async (path: string) =>
+    path === '/api/v1/profile'
+      ? ok({ text: 'Backend developer.' })
+      : ok({ keywords: ['java'], platforms: ['freelancer'] })) as never);
   mocked.pushEnabled.mockResolvedValue(false);
   account(true);
 });
@@ -71,6 +74,20 @@ describe('SettingsScreen', () => {
       body: { keywords: ['java', 'spring boot'], platforms: ['freelancer'] },
     });
     expect(await screen.findByText('Saved.')).toBeOnTheScreen();
+  });
+
+  it('saves the edited profile', async () => {
+    mocked.fetchClient.PUT.mockImplementation((async (_path: string, { body }: { body: unknown }) =>
+      ok(body)) as never);
+    await renderScreen(<SettingsScreen />);
+
+    await fireEvent.changeText(await screen.findByLabelText('About you'), 'Backend developer, Java and PHP.');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save profile' }));
+
+    expect(mocked.fetchClient.PUT).toHaveBeenCalledWith('/api/v1/profile', {
+      body: { text: 'Backend developer, Java and PHP.' },
+    });
+    expect(await screen.findByText('Profile saved.')).toBeOnTheScreen();
   });
 
   it('switches the language', async () => {
