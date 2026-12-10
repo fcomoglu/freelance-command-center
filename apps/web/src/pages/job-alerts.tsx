@@ -1,10 +1,10 @@
 import { type components, type Platform, platforms, unwrap } from '@fcc/api-client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { api } from '../api';
-import { Alert, Button, TextField } from '../components/ui';
+import { Alert, Button, pageClass, TextField } from '../components/ui';
 import { describeError } from '../problem';
 
 type JobFilter = components['schemas']['JobFilter'];
@@ -21,12 +21,15 @@ export function JobAlertsPage() {
   });
 
   return (
-    <section className="mx-auto flex max-w-2xl flex-col gap-6">
+    <section className={pageClass}>
       <h1 className="text-3xl font-semibold tracking-tight">{t('jobAlerts.title')}</h1>
-      <p className="text-sm text-muted">{t('jobAlerts.intro')}</p>
-      <Alert tone="info">{t('jobAlerts.mobileHint')}</Alert>
-      {filter.isError && <Alert tone="error">{describeError(filter.error, t).message}</Alert>}
-      {filter.data && <JobFilterForm initial={filter.data} />}
+      {/* A form reads best at a narrower width than the lists of the other screens. */}
+      <div className="flex max-w-2xl flex-col gap-6">
+        <p className="text-sm text-muted">{t('jobAlerts.intro')}</p>
+        <Alert tone="info">{t('jobAlerts.mobileHint')}</Alert>
+        {filter.isError && <Alert tone="error">{describeError(filter.error, t).message}</Alert>}
+        {filter.data && <JobFilterForm initial={filter.data} />}
+      </div>
     </section>
   );
 }
@@ -38,6 +41,7 @@ function JobFilterForm({ initial }: { initial: JobFilter }) {
   const [keywords, setKeywords] = useState(initial.keywords);
   const [selected, setSelected] = useState<Platform[]>(initial.platforms);
   const [draft, setDraft] = useState('');
+  const hintId = useId();
 
   const save = useMutation({
     mutationFn: () =>
@@ -68,21 +72,25 @@ function JobFilterForm({ initial }: { initial: JobFilter }) {
   return (
     <div className="flex flex-col gap-6 rounded-2xl border border-line bg-surface p-5">
       <form onSubmit={addKeyword} className="flex flex-col gap-3">
+        {/* The hint sits under the row, so the button lines up with the field however the hint wraps. */}
         <div className="flex items-end gap-2">
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             <TextField
               label={t('jobAlerts.keywords')}
-              hint={t('jobAlerts.keywordsHint', { used: keywords.length, max: MAX_KEYWORDS })}
+              aria-describedby={hintId}
               placeholder={t('jobAlerts.keywordPlaceholder')}
               value={draft}
               maxLength={MAX_KEYWORD_LENGTH}
               onChange={(event) => setDraft(event.target.value)}
             />
           </div>
-          <Button type="submit" variant="secondary" disabled={!canAdd} className="mb-6">
+          <Button type="submit" variant="secondary" disabled={!canAdd}>
             {t('jobAlerts.add')}
           </Button>
         </div>
+        <p id={hintId} className="-mt-1 text-sm text-muted">
+          {t('jobAlerts.keywordsHint', { used: keywords.length, max: MAX_KEYWORDS })}
+        </p>
         {keywords.length === 0 ? (
           <p className="text-sm text-amber-700 dark:text-amber-400">{t('jobAlerts.noKeywords')}</p>
         ) : (
@@ -100,7 +108,7 @@ function JobFilterForm({ initial }: { initial: JobFilter }) {
                     setKeywords(keywords.filter((k) => k !== keyword));
                     save.reset();
                   }}
-                  className="rounded-full px-1.5 hover:bg-accent-soft"
+                  className="rounded-full px-1.5 transition-colors hover:bg-accent hover:text-on-accent focus-visible:outline-2 focus-visible:outline-accent"
                 >
                   ×
                 </button>

@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { api } from '../api';
-import { Alert, Button, primaryLinkClass } from '../components/ui';
+import { Alert, Button, pageClass, primaryLinkClass } from '../components/ui';
 import { describeError } from '../problem';
 
 type Conversation = components['schemas']['Conversation'];
@@ -36,7 +36,7 @@ export function MessagesPage({ selectedId }: { selectedId?: string }) {
   const selected = items.find((conversation) => conversation.id === selectedId);
 
   return (
-    <section className="mx-auto flex max-w-6xl flex-col gap-6">
+    <section className={pageClass}>
       <h1 className="text-3xl font-semibold tracking-tight">{t('messages.title')}</h1>
       {conversations.isError && <Alert tone="error">{describeError(conversations.error, t).message}</Alert>}
       {conversations.isSuccess && items.length === 0 && <Alert tone="info">{t('messages.empty')}</Alert>}

@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { api } from '../api';
-import { Alert, Button, cardClass, PageHeader, Segmented, Tag } from '../components/ui';
+import { Alert, Button, cardClass, PageHeader, pageClass, Segmented, Tag } from '../components/ui';
 import { describeError } from '../problem';
 
 type Job = components['schemas']['Job'];
@@ -36,7 +36,7 @@ export function JobsPage() {
   const jobs = feed.data?.pages.flatMap((page) => page.items) ?? [];
 
   return (
-    <section className="mx-auto flex max-w-4xl flex-col gap-6">
+    <section className={pageClass}>
       <PageHeader title={t('jobs.title')}>
         <Segmented
           label={t('jobs.platformFilter')}

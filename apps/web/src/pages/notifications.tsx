@@ -4,7 +4,7 @@ import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-q
 import { useTranslation } from 'react-i18next';
 
 import { api } from '../api';
-import { Alert, Button } from '../components/ui';
+import { Alert, Button, pageClass } from '../components/ui';
 import { describeError } from '../problem';
 
 type Notification = components['schemas']['Notification'];
@@ -38,7 +38,7 @@ export function NotificationsPage() {
   const items = notifications.data?.pages.flatMap((page) => page.items) ?? [];
 
   return (
-    <section className="mx-auto flex max-w-4xl flex-col gap-6">
+    <section className={pageClass}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-semibold tracking-tight">{t('notifications.title')}</h1>
         {items.some((notification) => !notification.read) && (

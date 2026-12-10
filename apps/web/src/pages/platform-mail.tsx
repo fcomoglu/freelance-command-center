@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { api } from '../api';
-import { Alert, Button } from '../components/ui';
+import { Alert, Button, pageClass } from '../components/ui';
 import { describeError } from '../problem';
 
 type InboundMail = components['schemas']['InboundMail'];
@@ -36,7 +36,7 @@ export function PlatformMailPage() {
   const platforms = inbox.data?.platforms.map(({ platform }) => t(`platforms.${platform}`));
 
   return (
-    <section className="mx-auto flex max-w-4xl flex-col gap-6">
+    <section className={pageClass}>
       <h1 className="text-3xl font-semibold tracking-tight">{t('platformMail.title')}</h1>
       {platforms && (
         <p className="text-sm text-muted">

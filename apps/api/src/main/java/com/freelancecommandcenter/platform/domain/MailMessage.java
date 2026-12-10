@@ -30,6 +30,14 @@ public record MailMessage(
 
     private static final Pattern TAG = Pattern.compile("(?s)<[^>]*>");
     private static final Pattern ENTITY = Pattern.compile("&(#x[0-9a-fA-F]+|#[0-9]+|[a-zA-Z]+);");
+    /**
+     * Link targets a mailbox writes into the plain text it renders from HTML: Outlook shows an image as
+     * {@code [https://...]} and a link's target as {@code <https://...>} after its text. They mean nothing in a preview.
+     */
+    private static final Pattern RENDERED_IMAGE = Pattern.compile("\\[(?:https?|cid):[^\\]\\s]*]");
+
+    private static final Pattern RENDERED_LINK_TARGET = Pattern.compile("<(?:https?|mailto):[^>\\s]*>");
+
     private static final Pattern WHITESPACE = Pattern.compile("[\\s\\u00A0\\u200B-\\u200D\\u2060\\uFEFF]+");
 
     public MailMessage {
@@ -43,13 +51,17 @@ public record MailMessage(
 
     /**
      * The start of the mail's text on one line, at most {@code maxLength} characters and cut at a word: the plain-text
-     * body, or the visible text of the HTML body when there is none; empty for a mail without text.
+     * body without rendered link targets, or the visible text of the HTML body when there is none; empty for a mail
+     * without text.
      */
     public String excerpt(int maxLength) {
         String content = text.filter(body -> !body.isBlank())
                 .or(() -> html.map(MailMessage::visibleText))
                 .orElse("");
-        String line = WHITESPACE.matcher(content).replaceAll(" ").strip();
+        String withoutLinks = RENDERED_LINK_TARGET
+                .matcher(RENDERED_IMAGE.matcher(content).replaceAll(" "))
+                .replaceAll("");
+        String line = WHITESPACE.matcher(withoutLinks).replaceAll(" ").strip();
         if (line.length() <= maxLength) {
             return line;
         }

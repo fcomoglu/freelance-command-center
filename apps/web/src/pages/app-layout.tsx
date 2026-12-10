@@ -58,10 +58,10 @@ export function AppLayout() {
             </Link>
           ))}
         </nav>
-        <div className="flex flex-wrap items-center gap-3 lg:mt-auto lg:flex-col lg:items-stretch">
+        <div className="flex flex-wrap items-center gap-3 lg:mt-auto lg:flex-col lg:flex-nowrap lg:items-stretch">
           <LanguageSelect />
           {me.data && (
-            <span className="truncate px-1 text-xs text-muted" title={me.data.email}>
+            <span className="hidden min-w-0 truncate px-1 text-xs text-muted lg:block" title={me.data.email}>
               {t('account.signedInAs', { email: me.data.email })}
             </span>
           )}
