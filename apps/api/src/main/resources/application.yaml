@@ -65,7 +65,7 @@ springdoc:
 
 fcc:
   ai:
-    api-key: ${ANTHROPIC_API_KEY:}
+    key-encryption-key: ${AI_KEY_ENCRYPTION_KEY:}
     model: ${AI_MODEL:claude-opus-5-5}
     efforts:
       proposal-draft: high

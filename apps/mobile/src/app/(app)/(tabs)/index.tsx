@@ -1,6 +1,6 @@
 import { type components, type Platform, platforms, unwrap } from '@fcc/api-client';
 import { formatBudget, formatRelativeTime } from '@fcc/i18n';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -23,7 +23,7 @@ const REFRESH_INTERVAL_MS = 60_000;
 
 /**
  * The job feed: newest jobs first; pull to refresh, scroll to load more, tap to open the job on its platform, and
- * "Create proposal" when the server has a language model.
+ * "Create proposal" for a draft.
  */
 export default function JobsScreen() {
   const { t } = useTranslation();
@@ -42,11 +42,6 @@ export default function JobsScreen() {
     refetchInterval: REFRESH_INTERVAL_MS,
   });
   const jobs = feed.data?.pages.flatMap((page) => page.items) ?? [];
-  const proposals = useQuery({
-    queryKey: ['proposal-availability'],
-    queryFn: ({ signal }) => unwrap(api.fetchClient.GET('/api/v1/proposal-drafts/availability', { signal })),
-  });
-  const canPropose = proposals.data?.available === true;
 
   return (
     <ThemedView style={styles.container}>
@@ -54,7 +49,7 @@ export default function JobsScreen() {
         <FlatList
           data={jobs}
           keyExtractor={(job) => job.id}
-          renderItem={({ item }) => <JobCard job={item} now={feed.dataUpdatedAt} canPropose={canPropose} />}
+          renderItem={({ item }) => <JobCard job={item} now={feed.dataUpdatedAt} />}
           contentContainerStyle={styles.list}
           ListHeaderComponent={
             <View style={styles.header}>
@@ -136,7 +131,7 @@ function Chip({ label, selected, onPress }: { label: string; selected: boolean; 
 }
 
 /** `now` is the time of the last refresh, so relative times advance with every poll. */
-function JobCard({ job, now, canPropose }: { job: Job; now: number; canPropose: boolean }) {
+function JobCard({ job, now }: { job: Job; now: number }) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const language = i18n.resolvedLanguage ?? 'en';
@@ -185,19 +180,17 @@ function JobCard({ job, now, canPropose }: { job: Job; now: number; canPropose: 
           {job.skills.join(' · ')}
         </ThemedText>
       )}
-      {canPropose && (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push({ pathname: '/jobs/[jobId]/proposal', params: { jobId: job.id } })}
-          style={({ pressed }) => [
-            styles.proposalButton,
-            { backgroundColor: theme.background, borderColor: theme.lineStrong },
-            pressed && styles.pressed,
-          ]}
-        >
-          <ThemedText type="smallBold">{t('proposal.create')}</ThemedText>
-        </Pressable>
-      )}
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => router.push({ pathname: '/jobs/[jobId]/proposal', params: { jobId: job.id } })}
+        style={({ pressed }) => [
+          styles.proposalButton,
+          { backgroundColor: theme.background, borderColor: theme.lineStrong },
+          pressed && styles.pressed,
+        ]}
+      >
+        <ThemedText type="smallBold">{t('proposal.create')}</ThemedText>
+      </Pressable>
     </Pressable>
   );
 }

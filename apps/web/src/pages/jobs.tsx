@@ -1,6 +1,6 @@
 import { type components, type Platform, platforms, unwrap } from '@fcc/api-client';
 import { formatBudget, formatRelativeTime } from '@fcc/i18n';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -44,10 +44,6 @@ export function JobsPage() {
     refetchInterval: REFRESH_INTERVAL_MS,
   });
   const jobs = feed.data?.pages.flatMap((page) => page.items) ?? [];
-  const proposals = useQuery({
-    queryKey: ['proposal-availability'],
-    queryFn: ({ signal }) => unwrap(api.fetchClient.GET('/api/v1/proposal-drafts/availability', { signal })),
-  });
 
   return (
     <section className={pageClass}>
@@ -69,7 +65,7 @@ export function JobsPage() {
       <ul className="flex flex-col gap-3">
         {jobs.map((job) => (
           <li key={job.id}>
-            <JobCard job={job} now={feed.dataUpdatedAt} canPropose={proposals.data?.available === true} />
+            <JobCard job={job} now={feed.dataUpdatedAt} />
           </li>
         ))}
       </ul>
@@ -89,7 +85,7 @@ export function JobsPage() {
 }
 
 /** `now` is the time of the last refresh, so relative times advance with every poll. */
-function JobCard({ job, now, canPropose }: { job: Job; now: number; canPropose: boolean }) {
+function JobCard({ job, now }: { job: Job; now: number }) {
   const { t, i18n } = useTranslation();
   const language = i18n.resolvedLanguage ?? 'en';
   const platformName = t(`platforms.${job.platform}`);
@@ -135,15 +131,13 @@ function JobCard({ job, now, canPropose }: { job: Job; now: number; canPropose: 
           ))}
         </ul>
       )}
-      {canPropose && (
-        <Link
-          to="/jobs/$jobId/proposal"
-          params={{ jobId: job.id }}
-          className={`${secondaryLinkClass} self-start`}
-        >
-          {t('proposal.create')}
-        </Link>
-      )}
+      <Link
+        to="/jobs/$jobId/proposal"
+        params={{ jobId: job.id }}
+        className={`${secondaryLinkClass} self-start`}
+      >
+        {t('proposal.create')}
+      </Link>
     </article>
   );
 }

@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { supportedLanguages } from '@fcc/i18n';
 
 import { AccountSection } from '@/components/account-section';
+import { AiKeySection } from '@/components/ai-key-section';
 import { JobAlertsSection } from '@/components/job-alerts-section';
 import { ProfileSection } from '@/components/profile-section';
 import { ThemedText } from '@/components/themed-text';
@@ -22,6 +23,9 @@ export default function SettingsScreen() {
           <JobAlertsSection />
           <View style={styles.separated}>
             <ProfileSection />
+          </View>
+          <View style={styles.separated}>
+            <AiKeySection />
           </View>
           <ThemedText type="subtitle" style={styles.heading}>
             {t('settings.language')}

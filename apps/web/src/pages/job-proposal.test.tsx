@@ -41,18 +41,18 @@ const ready: Draft = {
 
 let draft: Draft | null;
 let profileText: string;
-let available: boolean;
+let keySaved: boolean;
 
 beforeEach(() => {
   draft = null;
   profileText = 'Senior Java developer.';
-  available = true;
+  keySaved = true;
   api.GET.mockImplementation(async (path: string) => {
     switch (path) {
       case '/api/v1/jobs/{jobId}':
         return ok(job);
-      case '/api/v1/proposal-drafts/availability':
-        return ok({ available });
+      case '/api/v1/ai-key':
+        return ok(keySaved ? { saved: true, hint: 'WXYZ' } : { saved: false });
       case '/api/v1/profile':
         return ok({ text: profileText });
       default:
@@ -129,11 +129,13 @@ describe('JobProposalPage', () => {
     expect(screen.getByRole('button', { name: 'Write again' })).toBeTruthy();
   });
 
-  it('says so when the server has no language model', async () => {
-    available = false;
+  it('asks for an API key before writing, and still shows the stored draft', async () => {
+    keySaved = false;
+    draft = ready;
     await renderScreen(<JobProposalPage jobId="j-1" />);
 
-    expect(await screen.findByText('Proposal drafts are not set up on this server.')).toBeTruthy();
+    expect(await screen.findByText(/use your own Claude API key/)).toBeTruthy();
+    expect((screen.getByLabelText('Draft') as HTMLTextAreaElement).value).toBe(ready.text);
     expect(screen.queryByRole('button', { name: 'Write draft' })).toBeNull();
     expect(screen.getByRole('link', { name: 'Open on Upwork' }).getAttribute('href')).toBe(job.url);
   });

@@ -1,6 +1,7 @@
 import type { components } from '@fcc/api-client';
 import { fireEvent, screen } from '@testing-library/react-native';
 import * as Clipboard from 'expo-clipboard';
+import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 
 import { api } from '@/api';
@@ -10,7 +11,10 @@ import { ok, renderScreen } from '@/test-support';
 type Draft = components['schemas']['ProposalDraft'];
 
 jest.mock('@/api', () => ({ api: { fetchClient: { GET: jest.fn(), POST: jest.fn(), PUT: jest.fn() } } }));
-jest.mock('expo-router', () => ({ useLocalSearchParams: () => ({ jobId: 'j-1' }) }));
+jest.mock('expo-router', () => ({
+  router: { navigate: jest.fn() },
+  useLocalSearchParams: () => ({ jobId: 'j-1' }),
+}));
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn().mockResolvedValue(true) }));
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn().mockResolvedValue({}) }));
 
@@ -37,19 +41,19 @@ const ready: Draft = {
 };
 
 let draft: Draft | null;
-let available: boolean;
+let keySaved: boolean;
 let profileText: string;
 
 beforeEach(() => {
   draft = null;
-  available = true;
+  keySaved = true;
   profileText = 'Senior Java developer.';
   fetchClient.GET.mockImplementation((async (path: string) => {
     switch (path) {
       case '/api/v1/jobs/{jobId}':
         return ok(job);
-      case '/api/v1/proposal-drafts/availability':
-        return ok({ available });
+      case '/api/v1/ai-key':
+        return ok(keySaved ? { saved: true, hint: 'WXYZ' } : { saved: false });
       case '/api/v1/profile':
         return ok({ text: profileText });
       default:
@@ -117,11 +121,13 @@ describe('JobProposalScreen', () => {
     expect(screen.getByRole('button', { name: 'Write again' })).toBeOnTheScreen();
   });
 
-  it('says so when the server has no language model', async () => {
-    available = false;
+  it('asks for an API key before writing', async () => {
+    keySaved = false;
     await renderScreen(<JobProposalScreen />);
 
-    expect(await screen.findByText('Proposal drafts are not set up on this server.')).toBeOnTheScreen();
+    expect(await screen.findByText(/use your own Claude API key/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Go to Settings' }));
+    expect(router.navigate).toHaveBeenCalledWith('/settings');
     expect(screen.queryByRole('button', { name: 'Write draft' })).toBeNull();
   });
 });

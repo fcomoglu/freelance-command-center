@@ -137,9 +137,12 @@
       "text_too_long": "Profil en fazla 8.000 karakter olabilir."
     },
     "ai": {
-      "unavailable": "Bu sunucuda teklif taslağı özelliği kurulu değil.",
+      "unavailable": "Bu sunucu yapay zekâ özellikleri için kurulu değil.",
       "declined": "Model bu taslağı yazmayı reddetti. Farklı bir notla yeniden dene.",
-      "failed": "Taslak yazılamadı. Yeniden dene."
+      "failed": "Taslak yazılamadı. Yeniden dene.",
+      "key_invalid": "Bu bir Anthropic API anahtarı değil; anahtar sk-ant- ile başlar.",
+      "key_missing": "Önce Claude API anahtarını ekle.",
+      "key_rejected": "Anthropic bu API anahtarını reddetti. Anahtarın etkin olduğunu ve eksiksiz kopyalandığını kontrol et."
     },
     "job": {
       "not_found": "Bu ilan yok ya da başka bir hesaba ait."
@@ -180,6 +183,17 @@
     "save": "Profili kaydet",
     "saved": "Profil kaydedildi."
   },
+  "aiKey": {
+    "title": "Claude API anahtarı",
+    "intro": "Teklif taslakları senin Anthropic API anahtarınla yazılır ve o hesaba faturalanır. Anahtarı Claude Console'da oluştur; şifreli saklanır ve bir daha gösterilmez.",
+    "console": "Claude Console'u aç",
+    "label": "API anahtarı",
+    "placeholder": "sk-ant-…",
+    "save": "Anahtarı kaydet",
+    "saved": "Kayıtlı anahtar: sonu {{hint}}.",
+    "remove": "Anahtarı kaldır",
+    "removed": "Anahtar kaldırıldı."
+  },
   "proposal": {
     "title": "Teklif taslağı",
     "create": "Teklif oluştur",
@@ -201,8 +215,9 @@
     "failed": "Taslak yazılamadı: {{reason}}",
     "noProfile": "Taslakların deneyimini kullanabilmesi için profilini ekle.",
     "profileLink": "Profile git",
-    "unavailable": "Bu sunucuda teklif taslağı özelliği kurulu değil.",
-    "sendHint": "Buradan hiçbir şey gönderilmez: taslağı kopyala ve {{platform}} üzerinden gönder."
+    "sendHint": "Buradan hiçbir şey gönderilmez: taslağı kopyala ve {{platform}} üzerinden gönder.",
+    "noKey": "Teklif taslakları kendi Claude API anahtarını kullanır. Önce anahtarını ekle.",
+    "settingsLink": "Ayarlara git"
   },
   "notifications": {
     "title": "Bildirimler",

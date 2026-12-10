@@ -4,6 +4,31 @@
  */
 
 export interface paths {
+    "/api/v1/ai-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Whether the user has saved an Anthropic API key
+         * @description The key itself is never returned, only its last characters.
+         */
+        get: operations["get_2"];
+        /**
+         * Save the user's Anthropic API key
+         * @description Checks the key with Anthropic, then stores it encrypted. AI features such as proposal drafts are billed to this key's account.
+         */
+        put: operations["save"];
+        post?: never;
+        /** Remove the user's Anthropic API key */
+        delete: operations["remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/email-verification": {
         parameters: {
             query?: never;
@@ -312,11 +337,11 @@ export interface paths {
             cookie?: never;
         };
         /** The proposal draft of a job */
-        get: operations["get_2"];
+        get: operations["get_3"];
         put?: never;
         /**
          * Request a proposal draft for a job
-         * @description Starts writing a new revision of the job's draft and returns at once with status `pending`. Poll the draft until its status is `ready` or `failed`; writing takes up to a few minutes. Nothing is sent to the platform.
+         * @description Starts writing a new revision of the job's draft and returns at once with status `pending`. Poll the draft until its status is `ready` or `failed`; writing takes up to a few minutes. The call is billed to the user's own Anthropic API key (`/api/v1/ai-key`). Nothing is sent to the platform.
          */
         post: operations["request"];
         delete?: never;
@@ -353,7 +378,7 @@ export interface paths {
          * The workspace's address for forwarded platform e-mails
          * @description The platforms are read from their notification e-mails, forwarded here.
          */
-        get: operations["get_3"];
+        get: operations["get_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -494,30 +519,19 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/proposal-drafts/availability": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Whether proposal drafts can be requested
-         * @description False when the server has no language model configured; clients then hide the feature.
-         */
-        get: operations["availability"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ApiKey: {
+            /** @description The last four characters of the saved key */
+            hint?: string;
+            saved: boolean;
+        };
+        ApiKeyRequest: {
+            /** @description An Anthropic API key (`sk-ant-...`) */
+            key: string;
+        };
         Conversation: {
             /** @description The other party's name */
             counterpart: string;
@@ -712,9 +726,6 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
-        ProposalDraftAvailability: {
-            available: boolean;
-        };
         ProposalDraftRequest: {
             /** @description The listing's full text pasted from the platform; empty to use the e-mail's text */
             fullDescription: string;
@@ -767,6 +778,68 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiKey"];
+                };
+            };
+        };
+    };
+    save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApiKeyRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ApiKey"];
+                };
+            };
+        };
+    };
+    remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     verifyEmail: {
         parameters: {
             query?: never;
@@ -1165,7 +1238,7 @@ export interface operations {
             };
         };
     };
-    get_2: {
+    get_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -1239,7 +1312,7 @@ export interface operations {
             };
         };
     };
-    get_3: {
+    get_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -1419,26 +1492,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Profile"];
-                };
-            };
-        };
-    };
-    availability: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["ProposalDraftAvailability"];
                 };
             };
         };

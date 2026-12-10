@@ -8,7 +8,8 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 /**
  * Settings of the AI module ({@code fcc.ai.*}).
  *
- * @param apiKey the Anthropic API key; empty turns AI features off
+ * @param keyEncryptionKey Base64 of the 256-bit AES key that encrypts the users' API keys at rest; empty turns AI
+ *     features off
  * @param model the Claude model every task uses
  * @param efforts effort per task ({@code low}, {@code medium}, {@code high}, {@code xhigh}, {@code max}); a task
  *     without an entry uses the model's default
@@ -17,13 +18,8 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  */
 @ConfigurationProperties("fcc.ai")
 public record AiProperties(
-        @DefaultValue("") String apiKey,
+        @DefaultValue("") String keyEncryptionKey,
         @DefaultValue("claude-opus-5-5") String model,
         @DefaultValue Map<String, String> efforts,
         @DefaultValue("32000") long maxTokens,
-        @DefaultValue("5m") Duration timeout) {
-
-    public boolean configured() {
-        return !apiKey.isBlank();
-    }
-}
+        @DefaultValue("5m") Duration timeout) {}

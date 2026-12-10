@@ -145,7 +145,7 @@ Each fact has one home; other files link to it instead of repeating it:
 | File | Owns |
 |---|---|
 | `README.md` | What the product is, feature list with status, architecture and technology highlights (linking to `docs/architecture.md` for details), tech stack, quick start, links to the docs below. |
-| `docs/setup.md` | Local setup beyond the quick start: the mobile app on a device and push, forwarded e-mails, the Claude API key. |
+| `docs/setup.md` | Local setup beyond the quick start: the mobile app on a device and push, forwarded e-mails, the key encryption key for the users' Claude API keys. |
 | `CLAUDE.md` | Working rules: layout, golden rules, conventions, the full command list. |
 | `docs/architecture.md` | The system design: context, modules, flows, integration, AI cost, i18n. |
 | `docs/adr/` | Why a hard-to-reverse decision was made. The only history-style documents. |

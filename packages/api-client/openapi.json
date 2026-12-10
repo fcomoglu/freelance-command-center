@@ -10,6 +10,73 @@
     "url" : "http://localhost"
   } ],
   "paths" : {
+    "/api/v1/ai-key" : {
+      "delete" : {
+        "operationId" : "remove",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "summary" : "Remove the user's Anthropic API key",
+        "tags" : [ "AI key" ]
+      },
+      "get" : {
+        "description" : "The key itself is never returned, only its last characters.",
+        "operationId" : "get_2",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiKey"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "summary" : "Whether the user has saved an Anthropic API key",
+        "tags" : [ "AI key" ]
+      },
+      "put" : {
+        "description" : "Checks the key with Anthropic, then stores it encrypted. AI features such as proposal drafts are billed to this key's account.",
+        "operationId" : "save",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ApiKeyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiKey"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "summary" : "Save the user's Anthropic API key",
+        "tags" : [ "AI key" ]
+      }
+    },
     "/api/v1/auth/email-verification" : {
       "post" : {
         "operationId" : "verifyEmail",
@@ -573,7 +640,7 @@
     },
     "/api/v1/jobs/{jobId}/proposal-draft" : {
       "get" : {
-        "operationId" : "get_2",
+        "operationId" : "get_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "jobId",
@@ -602,7 +669,7 @@
         "tags" : [ "Proposal drafts" ]
       },
       "post" : {
-        "description" : "Starts writing a new revision of the job's draft and returns at once with status `pending`. Poll the draft until its status is `ready` or `failed`; writing takes up to a few minutes. Nothing is sent to the platform.",
+        "description" : "Starts writing a new revision of the job's draft and returns at once with status `pending`. Poll the draft until its status is `ready` or `failed`; writing takes up to a few minutes. The call is billed to the user's own Anthropic API key (`/api/v1/ai-key`). Nothing is sent to the platform.",
         "operationId" : "request",
         "parameters" : [ {
           "in" : "path",
@@ -686,7 +753,7 @@
     "/api/v1/mail-inbox" : {
       "get" : {
         "description" : "The platforms are read from their notification e-mails, forwarded here.",
-        "operationId" : "get_3",
+        "operationId" : "get_4",
         "responses" : {
           "200" : {
             "content" : {
@@ -901,33 +968,35 @@
         "summary" : "Replace the workspace's profile",
         "tags" : [ "Profile" ]
       }
-    },
-    "/api/v1/proposal-drafts/availability" : {
-      "get" : {
-        "description" : "False when the server has no language model configured; clients then hide the feature.",
-        "operationId" : "availability",
-        "responses" : {
-          "200" : {
-            "content" : {
-              "*/*" : {
-                "schema" : {
-                  "$ref" : "#/components/schemas/ProposalDraftAvailability"
-                }
-              }
-            },
-            "description" : "OK"
-          }
-        },
-        "security" : [ {
-          "bearer" : [ ]
-        } ],
-        "summary" : "Whether proposal drafts can be requested",
-        "tags" : [ "Proposal drafts" ]
-      }
     }
   },
   "components" : {
     "schemas" : {
+      "ApiKey" : {
+        "type" : "object",
+        "properties" : {
+          "hint" : {
+            "type" : "string",
+            "description" : "The last four characters of the saved key"
+          },
+          "saved" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "saved" ]
+      },
+      "ApiKeyRequest" : {
+        "type" : "object",
+        "properties" : {
+          "key" : {
+            "type" : "string",
+            "description" : "An Anthropic API key (`sk-ant-...`)",
+            "maxLength" : 300,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "key" ]
+      },
       "Conversation" : {
         "type" : "object",
         "properties" : {
@@ -1421,15 +1490,6 @@
           }
         },
         "required" : [ "fullDescription", "note", "status", "text", "updatedAt" ]
-      },
-      "ProposalDraftAvailability" : {
-        "type" : "object",
-        "properties" : {
-          "available" : {
-            "type" : "boolean"
-          }
-        },
-        "required" : [ "available" ]
       },
       "ProposalDraftRequest" : {
         "type" : "object",

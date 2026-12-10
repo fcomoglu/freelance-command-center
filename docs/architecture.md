@@ -149,7 +149,7 @@ Reasons in [ADR 0015](adr/0015-platform-notification-feed.md).
 | `messaging` | The inbox: conversations and messages from every platform, per workspace, with unread state. |
 | `matching` | Per-workspace job filters, rule-based pre-filtering and fit scores; re-scores when the profile or filters change. |
 | `proposal` | Proposal drafts for a job, written by the language model on the user's request from the job, the profile and an optional pasted listing and note; the user edits and copies them and submits on the platform ([ADR 0022](adr/0022-proposal-drafts-with-claude-on-request.md)). Proposal outcomes from the platforms' e-mails (planned). |
-| `ai` | Claude behind the `LanguageModel` API: structured answers with the configured model and effort per task, cached prompt prefixes, server-side fallback on a declined request, and token usage per call and workspace. |
+| `ai` | Claude behind the `LanguageModel` API, paid by each user's own Anthropic API key, stored encrypted ([ADR 0023](adr/0023-each-user-brings-their-own-claude-api-key.md)): structured answers with the configured model and effort per task, cached prompt prefixes, server-side fallback on a declined request, and token usage per call and workspace. |
 | `notification` | The notification feed (proposal decisions, platform notices), the phones registered for push, and delivery of new jobs, messages and notifications: push (mobile), e-mail and in-app. |
 | `shared` | Cross-cutting kernel: IDs (including `WorkspaceId`), platform codes, money, pagination, error model, HTTP client settings. Kept deliberately small. |
 
@@ -244,12 +244,13 @@ sequenceDiagram
 
 ## AI cost strategy
 
-1. **On request only.** The model is called when the user asks for a draft; nothing is scored or drafted
+1. **The user's own key.** Every call is billed to the API key the user saved; the operator pays for none.
+2. **On request only.** The model is called when the user asks for a draft; nothing is scored or drafted
    automatically.
-2. **Prompt caching.** The instructions and the freelancer profile form a stable, cached prefix; only the job text
+3. **Prompt caching.** The instructions and the freelancer profile form a stable, cached prefix; only the job text
    varies.
-3. **Model and effort per task** are configuration (`fcc.ai.model`, `fcc.ai.efforts.<task>`), not code.
-4. **Usage tracking.** Every call stores its tokens (input, output, cache writes and reads) in `ai.usage`, so cost
+4. **Model and effort per task** are configuration (`fcc.ai.model`, `fcc.ai.efforts.<task>`), not code.
+5. **Usage tracking.** Every call stores its tokens (input, output, cache writes and reads) in `ai.usage`, so cost
    reports and limits per workspace are possible.
 
 ## Internationalization

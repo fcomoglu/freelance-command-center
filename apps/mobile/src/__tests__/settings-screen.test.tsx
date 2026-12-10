@@ -8,7 +8,7 @@ import { ok, renderScreen } from '@/test-support';
 
 jest.mock('@/api', () => ({
   api: {
-    fetchClient: { GET: jest.fn(), PUT: jest.fn(), POST: jest.fn() },
+    fetchClient: { GET: jest.fn(), PUT: jest.fn(), POST: jest.fn(), DELETE: jest.fn() },
     query: { useQuery: jest.fn() },
     session: { signOut: jest.fn() },
   },
@@ -29,10 +29,11 @@ function account(emailVerified: boolean) {
 }
 
 beforeEach(() => {
-  mocked.fetchClient.GET.mockImplementation((async (path: string) =>
-    path === '/api/v1/profile'
-      ? ok({ text: 'Backend developer.' })
-      : ok({ keywords: ['java'], platforms: ['freelancer'] })) as never);
+  mocked.fetchClient.GET.mockImplementation((async (path: string) => {
+    if (path === '/api/v1/profile') return ok({ text: 'Backend developer.' });
+    if (path === '/api/v1/ai-key') return ok({ saved: false });
+    return ok({ keywords: ['java'], platforms: ['freelancer'] });
+  }) as never);
   mocked.pushEnabled.mockResolvedValue(false);
   account(true);
 });
@@ -119,5 +120,20 @@ describe('SettingsScreen', () => {
     await fireEvent.press(await screen.findByRole('button', { name: 'Sign out' }));
 
     await waitFor(() => expect(order).toEqual(['push', 'session']));
+  });
+
+  it('saves an API key and shows only its hint', async () => {
+    mocked.fetchClient.PUT.mockResolvedValue(ok({ saved: true, hint: 'WXYZ' }));
+    await renderScreen(<SettingsScreen />);
+
+    await fireEvent.changeText(await screen.findByLabelText('API key'), 'sk-ant-api03-secretWXYZ');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save key' }));
+
+    expect(mocked.fetchClient.PUT).toHaveBeenCalledWith('/api/v1/ai-key', {
+      body: { key: 'sk-ant-api03-secretWXYZ' },
+    });
+    expect(await screen.findByText('Saved key: ends in WXYZ.')).toBeOnTheScreen();
+    expect(screen.getByLabelText('API key').props.value).toBe('');
+    expect(screen.getByRole('button', { name: 'Remove key' })).toBeOnTheScreen();
   });
 });
