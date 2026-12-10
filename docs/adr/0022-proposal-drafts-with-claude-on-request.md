@@ -1,6 +1,6 @@
 # 22. Proposal drafts with Claude, on request
 
-- Status: accepted
+- Status: accepted; the server-wide API key is superseded by [ADR 0023](0023-each-user-brings-their-own-claude-api-key.md)
 - Date: 2026-12-11
 
 ## Context

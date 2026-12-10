@@ -137,9 +137,12 @@
       "text_too_long": "A profile has at most 8,000 characters."
     },
     "ai": {
-      "unavailable": "Proposal drafts are not set up on this server.",
+      "unavailable": "This server is not set up for AI features.",
       "declined": "The model declined to write this draft. Try again with a different note.",
-      "failed": "The draft could not be written. Try again."
+      "failed": "The draft could not be written. Try again.",
+      "key_invalid": "This is not an Anthropic API key; it starts with sk-ant-.",
+      "key_missing": "Add your Claude API key first.",
+      "key_rejected": "Anthropic refused this API key. Check that it is active and copied in full."
     },
     "job": {
       "not_found": "This job does not exist or belongs to another account."
@@ -180,6 +183,17 @@
     "save": "Save profile",
     "saved": "Profile saved."
   },
+  "aiKey": {
+    "title": "Claude API key",
+    "intro": "Proposal drafts are written with your own Anthropic API key and billed to its account. Create a key in the Claude Console; it is stored encrypted and never shown again.",
+    "console": "Open the Claude Console",
+    "label": "API key",
+    "placeholder": "sk-ant-…",
+    "save": "Save key",
+    "saved": "Saved key: ends in {{hint}}.",
+    "remove": "Remove key",
+    "removed": "Key removed."
+  },
   "proposal": {
     "title": "Proposal draft",
     "create": "Create proposal",
@@ -201,8 +215,9 @@
     "failed": "The draft could not be written: {{reason}}",
     "noProfile": "Add your profile, so that drafts can use your experience.",
     "profileLink": "Go to Profile",
-    "unavailable": "Proposal drafts are not set up on this server.",
-    "sendHint": "Nothing is sent from here: copy the draft and send it on {{platform}}."
+    "sendHint": "Nothing is sent from here: copy the draft and send it on {{platform}}.",
+    "noKey": "Proposal drafts use your own Claude API key. Add it first.",
+    "settingsLink": "Go to Settings"
   },
   "notifications": {
     "title": "Notifications",

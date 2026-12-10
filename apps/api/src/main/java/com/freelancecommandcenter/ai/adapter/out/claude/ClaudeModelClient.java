@@ -4,6 +4,8 @@ import com.anthropic.client.AnthropicClient;
 import com.anthropic.client.okhttp.AnthropicOkHttpClient;
 import com.anthropic.core.JsonSchemaLocalValidation;
 import com.anthropic.errors.AnthropicException;
+import com.anthropic.errors.PermissionDeniedException;
+import com.anthropic.errors.UnauthorizedException;
 import com.anthropic.models.beta.AnthropicBeta;
 import com.anthropic.models.beta.messages.BetaCacheControlEphemeral;
 import com.anthropic.models.beta.messages.BetaOutputConfig;
@@ -16,12 +18,14 @@ import com.anthropic.models.beta.messages.StructuredMessageCreateParams;
 import com.anthropic.models.beta.messages.StructuredOutputConfig;
 import com.freelancecommandcenter.ai.api.Prompt;
 import com.freelancecommandcenter.ai.application.AiProperties;
+import com.freelancecommandcenter.ai.application.port.out.KeyVerifier;
 import com.freelancecommandcenter.ai.application.port.out.ModelClient;
+import com.freelancecommandcenter.ai.domain.ApiKey;
 import com.freelancecommandcenter.shared.error.DomainException;
 import com.freelancecommandcenter.shared.error.ErrorKind;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Supplier;
+import java.util.function.Function;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -29,33 +33,29 @@ import org.springframework.stereotype.Component;
 /**
  * Calls Claude through the official SDK. The instructions and the context form a cached prefix, so repeated calls of a
  * task for the same user pay the full input price only for what changes. A request the model declines is retried on a
- * fallback model chosen by the API ({@code fallbacks: "default"}).
+ * fallback model chosen by the API ({@code fallbacks: "default"}). Every call uses the key of the user it is made for,
+ * through a client built for that call, so no key outlives its request in memory.
  */
 @Component
-class ClaudeModelClient implements ModelClient {
+class ClaudeModelClient implements ModelClient, KeyVerifier {
 
     private static final Logger log = LoggerFactory.getLogger(ClaudeModelClient.class);
 
     private final AiProperties properties;
-    private final Supplier<AnthropicClient> client;
 
     ClaudeModelClient(AiProperties properties) {
         this.properties = properties;
-        this.client = memoize(() -> AnthropicOkHttpClient.builder()
-                .apiKey(properties.apiKey())
-                .timeout(properties.timeout())
-                .build());
     }
 
     @Override
-    public <T> Reply<T> complete(Prompt<T> prompt, String effort) {
-        StructuredMessage<T> message;
-        try {
-            message = client.get().beta().messages().create(request(prompt, effort));
-        } catch (AnthropicException e) {
-            log.warn("Claude call for task {} failed: {}", prompt.task(), e.getMessage());
-            throw new DomainException(ErrorKind.UNAVAILABLE, "ai.failed", "The language model call failed");
-        }
+    public void verify(ApiKey key) {
+        call(key, "key check", client -> client.models().retrieve(properties.model()));
+    }
+
+    @Override
+    public <T> Reply<T> complete(ApiKey key, Prompt<T> prompt, String effort) {
+        StructuredMessage<T> message =
+                call(key, prompt.task(), client -> client.beta().messages().create(request(prompt, effort)));
         if (message.stopReason().filter(BetaStopReason.REFUSAL::equals).isPresent()) {
             throw new DomainException(ErrorKind.INVALID, "ai.declined", "The language model declined the request");
         }
@@ -113,18 +113,20 @@ class ClaudeModelClient implements ModelClient {
                 usage.cacheReadInputTokens().orElse(0L));
     }
 
-    /** The client is built on first use, so the application starts without an API key. */
-    private static <V> Supplier<V> memoize(Supplier<V> factory) {
-        return new Supplier<>() {
-            private V value;
-
-            @Override
-            public synchronized V get() {
-                if (value == null) {
-                    value = factory.get();
-                }
-                return value;
-            }
-        };
+    private <R> R call(ApiKey key, String task, Function<AnthropicClient, R> request) {
+        AnthropicClient client = AnthropicOkHttpClient.builder()
+                .apiKey(key.value())
+                .timeout(properties.timeout())
+                .build();
+        try {
+            return request.apply(client);
+        } catch (UnauthorizedException | PermissionDeniedException e) {
+            throw new DomainException(ErrorKind.INVALID, "ai.key_rejected", "Anthropic refused the API key");
+        } catch (AnthropicException e) {
+            log.warn("Claude call for {} failed: {}", task, e.getMessage());
+            throw new DomainException(ErrorKind.UNAVAILABLE, "ai.failed", "The language model call failed");
+        } finally {
+            client.close();
+        }
     }
 }

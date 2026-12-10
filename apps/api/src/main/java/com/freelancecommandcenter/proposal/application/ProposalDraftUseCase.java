@@ -37,16 +37,11 @@ public class ProposalDraftUseCase {
         this.clock = clock;
     }
 
-    /** Whether drafts can be requested at all: false when no language model is configured. */
-    public boolean available() {
-        return model.available();
-    }
-
     @Transactional
     public ProposalDraft request(WorkspaceId workspace, JobId job, String fullDescription, String note) {
         jobs.get(workspace, job);
-        if (!model.available()) {
-            throw new DomainException(ErrorKind.UNAVAILABLE, "ai.unavailable", "No language model is configured");
+        if (!model.available(workspace)) {
+            throw new DomainException(ErrorKind.INVALID, "ai.key_missing", "The workspace has no API key");
         }
         ProposalDraft draft = drafts.find(workspace, job)
                 .map(existing -> {

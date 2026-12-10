@@ -59,30 +59,13 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
-/** Answers the feed with `jobs` and the proposal availability with `proposals`. */
-function serve(jobs: Job[], proposals: boolean) {
-  api.GET.mockImplementation(async (path: string) =>
-    path === '/api/v1/proposal-drafts/availability'
-      ? ok({ available: proposals })
-      : ok({ items: jobs, nextCursor: null }),
-  );
-}
-
 describe('JobsPage', () => {
-  it('links every job to its proposal page when proposal drafts are set up', async () => {
-    serve([fixedPrice], true);
+  it('links every job to its proposal page', async () => {
+    api.GET.mockResolvedValue(ok({ items: [fixedPrice], nextCursor: null }));
     await renderScreen(<JobsPage />);
 
     const link = await screen.findByRole('link', { name: 'Create proposal' });
     expect(link.getAttribute('href')).toBe('/jobs/j-1/proposal');
-  });
-
-  it('offers no proposals when the server has no language model', async () => {
-    serve([fixedPrice], false);
-    await renderScreen(<JobsPage />);
-
-    await screen.findByRole('article');
-    expect(screen.queryByRole('link', { name: 'Create proposal' })).toBeNull();
   });
 
   it('shows each job with its platform, budget, bids and skills', async () => {

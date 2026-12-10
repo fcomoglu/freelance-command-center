@@ -48,14 +48,20 @@ mailbox sends the platforms' notification e-mails there.
 
 ## Proposal drafts with Claude
 
-Proposal drafts need an Anthropic API key ([ADR 0022](adr/0022-proposal-drafts-with-claude-on-request.md)). Create
-one in the [Claude Console](https://platform.claude.com/) and set it in `apps/api/.env`:
+Each user writes drafts with their own Anthropic API key
+([ADR 0023](adr/0023-each-user-brings-their-own-claude-api-key.md)): they create one in the
+[Claude Console](https://platform.claude.com/settings/keys) and save it on the **Profile** page (web) or in
+**Settings** (mobile). Drafts are billed to that key's account; the tokens of every call are stored in the
+`ai.usage` table.
+
+The server stores the keys encrypted and needs a 256-bit key encryption key for that. Generate one and set it in
+`apps/api/.env`:
 
 ```
-ANTHROPIC_API_KEY=sk-ant-...
+openssl rand -base64 32
+AI_KEY_ENCRYPTION_KEY=<the output>
 ```
 
-Without a key the API starts as usual and the clients hide **Create proposal**. Each draft is billed to the key's
-account; the tokens of every call are stored in the `ai.usage` table. The model (`AI_MODEL`, default
-`claude-opus-5-5`) and the effort per task (`fcc.ai.efforts.*` in `application.yaml`) are configuration. Tests never
-call Claude.
+Without it the API starts as usual, but keys cannot be saved and drafts cannot be written. Changing it makes the
+saved keys unreadable; users then save theirs again. The model (`AI_MODEL`, default `claude-opus-5-5`) and the
+effort per task (`fcc.ai.efforts.*` in `application.yaml`) are configuration. Tests never call Claude.

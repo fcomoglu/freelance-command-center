@@ -47,9 +47,9 @@ export function JobProposalPage({ jobId }: { jobId: string }) {
     queryFn: ({ signal }) =>
       unwrap(api.fetchClient.GET('/api/v1/jobs/{jobId}', { params: { path: { jobId } }, signal })),
   });
-  const availability = useQuery({
-    queryKey: ['proposal-availability'],
-    queryFn: ({ signal }) => unwrap(api.fetchClient.GET('/api/v1/proposal-drafts/availability', { signal })),
+  const aiKey = useQuery({
+    queryKey: ['ai-key'],
+    queryFn: ({ signal }) => unwrap(api.fetchClient.GET('/api/v1/ai-key', { signal })),
   });
   const draft = useQuery({
     queryKey: draftKey(jobId),
@@ -71,26 +71,33 @@ export function JobProposalPage({ jobId }: { jobId: string }) {
       {job.data && (
         <div className="flex max-w-3xl flex-col gap-6">
           <JobSummary job={job.data} />
-          {availability.data?.available === false ? (
-            <Alert tone="info">{t('proposal.unavailable')}</Alert>
-          ) : (
-            draft.isSuccess && (
-              <>
-                {profile.data?.text === '' && (
-                  <Alert tone="info">
-                    {t('proposal.noProfile')}{' '}
-                    <Link to="/profile" className={linkClass}>
-                      {t('proposal.profileLink')}
-                    </Link>
-                  </Alert>
-                )}
-                <DraftRequest jobId={jobId} draft={draft.data} />
-                {draft.data && draft.data.text !== '' && (
-                  // Remounts on every stored change, so the editor starts from the newest text.
-                  <DraftEditor key={draft.data.updatedAt} jobId={jobId} draft={draft.data} />
-                )}
-              </>
-            )
+          {draft.isSuccess && aiKey.isSuccess && (
+            <>
+              {aiKey.data.saved ? (
+                <>
+                  {profile.data?.text === '' && (
+                    <Alert tone="info">
+                      {t('proposal.noProfile')}{' '}
+                      <Link to="/profile" className={linkClass}>
+                        {t('proposal.profileLink')}
+                      </Link>
+                    </Alert>
+                  )}
+                  <DraftRequest jobId={jobId} draft={draft.data} />
+                </>
+              ) : (
+                <Alert tone="info">
+                  {t('proposal.noKey')}{' '}
+                  <Link to="/profile" className={linkClass}>
+                    {t('proposal.profileLink')}
+                  </Link>
+                </Alert>
+              )}
+              {draft.data && draft.data.text !== '' && (
+                // Remounts on every stored change, so the editor starts from the newest text.
+                <DraftEditor key={draft.data.updatedAt} jobId={jobId} draft={draft.data} />
+              )}
+            </>
           )}
           {draft.isError && <Alert tone="error">{describeError(draft.error, t).message}</Alert>}
           <SendOnPlatform job={job.data} />

@@ -2,7 +2,7 @@ import { ApiError, type components, unwrap } from '@fcc/api-client';
 import { errorKey, formatBudget } from '@fcc/i18n';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Clipboard from 'expo-clipboard';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -45,9 +45,9 @@ export default function JobProposalScreen() {
     queryFn: ({ signal }) =>
       unwrap(api.fetchClient.GET('/api/v1/jobs/{jobId}', { params: { path: { jobId } }, signal })),
   });
-  const availability = useQuery({
-    queryKey: ['proposal-availability'],
-    queryFn: ({ signal }) => unwrap(api.fetchClient.GET('/api/v1/proposal-drafts/availability', { signal })),
+  const aiKey = useQuery({
+    queryKey: ['ai-key'],
+    queryFn: ({ signal }) => unwrap(api.fetchClient.GET('/api/v1/ai-key', { signal })),
   });
   const draft = useQuery({
     queryKey: draftKey(jobId),
@@ -67,19 +67,28 @@ export default function JobProposalScreen() {
           {job.data && (
             <>
               <JobSummary job={job.data} />
-              {availability.data?.available === false ? (
-                <Notice tone="info">{t('proposal.unavailable')}</Notice>
-              ) : (
-                draft.isSuccess && (
-                  <>
-                    {profile.data?.text === '' && <Notice tone="info">{t('proposal.noProfile')}</Notice>}
-                    <DraftRequest jobId={jobId} draft={draft.data} />
-                    {draft.data && draft.data.text !== '' && (
-                      // Remounts on every stored change, so the editor starts from the newest text.
-                      <DraftEditor key={draft.data.updatedAt} jobId={jobId} draft={draft.data} />
-                    )}
-                  </>
-                )
+              {draft.isSuccess && aiKey.isSuccess && (
+                <>
+                  {aiKey.data.saved ? (
+                    <>
+                      {profile.data?.text === '' && <Notice tone="info">{t('proposal.noProfile')}</Notice>}
+                      <DraftRequest jobId={jobId} draft={draft.data} />
+                    </>
+                  ) : (
+                    <>
+                      <Notice tone="info">{t('proposal.noKey')}</Notice>
+                      <Button
+                        title={t('proposal.settingsLink')}
+                        variant="secondary"
+                        onPress={() => router.navigate('/settings')}
+                      />
+                    </>
+                  )}
+                  {draft.data && draft.data.text !== '' && (
+                    // Remounts on every stored change, so the editor starts from the newest text.
+                    <DraftEditor key={draft.data.updatedAt} jobId={jobId} draft={draft.data} />
+                  )}
+                </>
               )}
               {draft.isError && <Notice tone="error">{describeError(draft.error, t).message}</Notice>}
               <SendOnPlatform job={job.data} />

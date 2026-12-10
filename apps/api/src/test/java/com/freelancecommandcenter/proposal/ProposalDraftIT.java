@@ -54,8 +54,6 @@ class ProposalDraftIT {
         api.put("/api/v1/profile", Map.of("text", "Senior Java developer."), user);
         String job = deliverJob(user, "Spring Boot REST API");
 
-        assertThat(api.get("/api/v1/proposal-drafts/availability", user).getBody())
-                .containsEntry("available", true);
         ResponseEntity<Map<String, Object>> requested = api.post(
                 "/api/v1/jobs/" + job + "/proposal-draft",
                 Map.of("fullDescription", "", "note", "Mention my fintech work"),
@@ -133,12 +131,10 @@ class ProposalDraftIT {
                 .containsEntry("code", "proposal.draft_not_found");
 
         model.setAvailable(false);
-        assertThat(api.get("/api/v1/proposal-drafts/availability", user).getBody())
-                .containsEntry("available", false);
-        ResponseEntity<Map<String, Object>> unavailable =
+        ResponseEntity<Map<String, Object>> withoutKey =
                 api.post("/api/v1/jobs/" + job + "/proposal-draft", Map.of("fullDescription", "", "note", ""), user);
-        assertThat(unavailable.getStatusCode()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE);
-        assertThat(unavailable.getBody()).containsEntry("code", "ai.unavailable");
+        assertThat(withoutKey.getStatusCode().is4xxClientError()).isTrue();
+        assertThat(withoutKey.getBody()).containsEntry("code", "ai.key_missing");
     }
 
     private String deliverJob(HttpHeaders user, String title) {

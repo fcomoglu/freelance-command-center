@@ -59,6 +59,13 @@ class TestSupportConfiguration {
         return new FakeLanguageModel();
     }
 
+    /** Replaces the key check with Anthropic. */
+    @Bean
+    @Primary
+    FakeKeyVerifier fakeKeyVerifier() {
+        return new FakeKeyVerifier();
+    }
+
     @Bean
     Mailbox mailbox(MailpitContainer mailpit) {
         return new Mailbox(mailpit.apiUrl());

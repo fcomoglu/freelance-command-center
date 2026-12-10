@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 class ClaudeModelClientTest {
 
     private final ClaudeModelClient client =
-            new ClaudeModelClient(new AiProperties("key", "claude-opus-5-5", Map.of(), 32000, Duration.ofMinutes(5)));
+            new ClaudeModelClient(new AiProperties("", "claude-opus-5-5", Map.of(), 32000, Duration.ofMinutes(5)));
 
     record Answer(String text) {}
 

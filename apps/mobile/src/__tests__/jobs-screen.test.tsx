@@ -70,11 +70,7 @@ describe('JobsScreen', () => {
     );
   });
 
-  it('opens the proposal screen of a job when proposal drafts are set up', async () => {
-    fetchClient.GET.mockImplementation((async (path: string) =>
-      path === '/api/v1/proposal-drafts/availability'
-        ? ok({ available: true })
-        : ok({ items: [job], nextCursor: null })) as never);
+  it('opens the proposal screen of a job', async () => {
     await renderScreen(<JobsScreen />);
 
     await fireEvent.press(await screen.findByRole('button', { name: 'Create proposal' }));
@@ -84,12 +80,5 @@ describe('JobsScreen', () => {
       params: { jobId: 'j-1' },
     });
     expect(Linking.openURL).not.toHaveBeenCalled();
-  });
-
-  it('offers no proposals when the server has no language model', async () => {
-    await renderScreen(<JobsScreen />);
-    await screen.findByText('Spring Boot REST API');
-
-    expect(screen.queryByRole('button', { name: 'Create proposal' })).toBeNull();
   });
 });

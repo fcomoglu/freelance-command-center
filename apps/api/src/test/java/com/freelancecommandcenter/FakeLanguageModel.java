@@ -4,6 +4,7 @@ import com.freelancecommandcenter.ai.api.LanguageModel;
 import com.freelancecommandcenter.ai.api.Prompt;
 import com.freelancecommandcenter.shared.error.DomainException;
 import com.freelancecommandcenter.shared.error.ErrorKind;
+import com.freelancecommandcenter.shared.id.WorkspaceId;
 import java.util.ArrayList;
 import java.util.List;
 import tools.jackson.databind.json.JsonMapper;
@@ -22,14 +23,14 @@ public class FakeLanguageModel implements LanguageModel {
     private volatile String failure;
 
     @Override
-    public boolean available() {
+    public boolean available(WorkspaceId workspace) {
         return available;
     }
 
     @Override
     public synchronized <T> T answer(Prompt<T> prompt) {
         if (!available) {
-            throw new DomainException(ErrorKind.UNAVAILABLE, "ai.unavailable", "No language model");
+            throw new DomainException(ErrorKind.INVALID, "ai.key_missing", "No API key");
         }
         prompts.add(prompt);
         if (failure != null) {
@@ -50,6 +51,7 @@ public class FakeLanguageModel implements LanguageModel {
         failure = code;
     }
 
+    /** Whether every workspace has an API key. */
     public void setAvailable(boolean available) {
         this.available = available;
     }

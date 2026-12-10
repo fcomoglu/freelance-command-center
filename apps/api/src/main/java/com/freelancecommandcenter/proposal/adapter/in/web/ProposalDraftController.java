@@ -36,18 +36,10 @@ class ProposalDraftController {
     }
 
     @Operation(
-            summary = "Whether proposal drafts can be requested",
-            description = "False when the server has no language model configured; clients then hide the feature.",
-            security = @SecurityRequirement(name = "bearer"))
-    @GetMapping("/api/v1/proposal-drafts/availability")
-    AvailabilityResponse availability(AuthenticatedUser caller) {
-        return new AvailabilityResponse(drafts.available());
-    }
-
-    @Operation(
             summary = "Request a proposal draft for a job",
             description = "Starts writing a new revision of the job's draft and returns at once with status `pending`. "
-                    + "Poll the draft until its status is `ready` or `failed`; writing takes up to a few minutes. "
+                    + "Poll the draft until its status is `ready` or `failed`; writing takes up to a few minutes. The call is "
+                    + "billed to the user's own Anthropic API key (`/api/v1/ai-key`). "
                     + "Nothing is sent to the platform.",
             security = @SecurityRequirement(name = "bearer"))
     @PostMapping("/api/v1/jobs/{jobId}/proposal-draft")
@@ -88,11 +80,6 @@ class ProposalDraftController {
     private static BidResponse toResponse(SuggestedBid bid) {
         return new BidResponse(bid.type().name().toLowerCase(Locale.ROOT), MoneyDto.from(bid.amount()));
     }
-
-    @Schema(
-            name = "ProposalDraftAvailability",
-            requiredProperties = {"available"})
-    record AvailabilityResponse(boolean available) {}
 
     @Schema(
             name = "ProposalDraftRequest",
