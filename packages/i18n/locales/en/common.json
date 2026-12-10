@@ -135,6 +135,21 @@
     },
     "profile": {
       "text_too_long": "A profile has at most 8,000 characters."
+    },
+    "ai": {
+      "unavailable": "Proposal drafts are not set up on this server.",
+      "declined": "The model declined to write this draft. Try again with a different note.",
+      "failed": "The draft could not be written. Try again."
+    },
+    "job": {
+      "not_found": "This job does not exist or belongs to another account."
+    },
+    "proposal": {
+      "draft_not_found": "This job has no proposal draft yet.",
+      "draft_pending": "The draft is still being written; edit it when it is ready.",
+      "full_description_too_long": "The pasted listing has at most 20,000 characters.",
+      "note_too_long": "The note has at most 1,000 characters.",
+      "text_too_long": "A proposal has at most 10,000 characters."
     }
   },
   "jobAlerts": {
@@ -164,6 +179,30 @@
     "hint": "Copying from your CV or platform profile is fine. {{used}} / {{max}} characters.",
     "save": "Save profile",
     "saved": "Profile saved."
+  },
+  "proposal": {
+    "title": "Proposal draft",
+    "create": "Create proposal",
+    "back": "Back to jobs",
+    "pasteToggle": "Paste the full listing",
+    "fullDescription": "Full listing text (optional)",
+    "fullDescriptionHint": "The e-mail shows only the start of the listing. Paste the whole text from the platform for a better draft.",
+    "note": "Note (optional)",
+    "notePlaceholder": "e.g. keep it short, mention my payments project",
+    "write": "Write draft",
+    "writeAgain": "Write again",
+    "writing": "Claude is writing the draft. This takes up to a minute or two.",
+    "draft": "Draft",
+    "copy": "Copy",
+    "copied": "Copied.",
+    "save": "Save changes",
+    "saved": "Changes saved.",
+    "suggestedBid": "Suggested bid",
+    "failed": "The draft could not be written: {{reason}}",
+    "noProfile": "Add your profile, so that drafts can use your experience.",
+    "profileLink": "Go to Profile",
+    "unavailable": "Proposal drafts are not set up on this server.",
+    "sendHint": "Nothing is sent from here: copy the draft and send it on {{platform}}."
   },
   "notifications": {
     "title": "Notifications",

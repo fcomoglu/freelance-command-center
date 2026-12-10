@@ -276,10 +276,65 @@ export interface paths {
         };
         /**
          * The job feed, newest posting first
-         * @description Jobs from platform APIs and the jobs read from the workspace's forwarded e-mails.
+         * @description The jobs read from the workspace's forwarded e-mails.
          */
         get: operations["jobs"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{jobId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One job of the workspace */
+        get: operations["job"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{jobId}/proposal-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The proposal draft of a job */
+        get: operations["get_2"];
+        put?: never;
+        /**
+         * Request a proposal draft for a job
+         * @description Starts writing a new revision of the job's draft and returns at once with status `pending`. Poll the draft until its status is `ready` or `failed`; writing takes up to a few minutes. Nothing is sent to the platform.
+         */
+        post: operations["request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/jobs/{jobId}/proposal-draft/text": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace the text of a proposal draft with the user's edit */
+        put: operations["edit"];
         post?: never;
         delete?: never;
         options?: never;
@@ -298,7 +353,7 @@ export interface paths {
          * The workspace's address for forwarded platform e-mails
          * @description The platforms are read from their notification e-mails, forwarded here.
          */
-        get: operations["get_2"];
+        get: operations["get_3"];
         put?: never;
         post?: never;
         delete?: never;
@@ -432,6 +487,26 @@ export interface paths {
         get: operations["get"];
         /** Replace the workspace's profile */
         put: operations["change"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/proposal-drafts/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Whether proposal drafts can be requested
+         * @description False when the server has no language model configured; clients then hide the feature.
+         */
+        get: operations["availability"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -619,6 +694,36 @@ export interface components {
             /** @description Experience, projects and rates in the user's own words; empty removes the profile */
             text: string;
         };
+        ProposalDraft: {
+            /** @description Error code of a failed revision, translated like API errors */
+            failure?: string;
+            fullDescription: string;
+            /** @description ISO 639-1 code of the text's language */
+            language?: string;
+            note: string;
+            /**
+             * @description `pending` while a revision is being written; the previous text stays meanwhile
+             * @enum {string}
+             */
+            status: "pending" | "ready" | "failed";
+            suggestedBid?: components["schemas"]["SuggestedBid"];
+            /** @description Empty until the first revision is written */
+            text: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        ProposalDraftAvailability: {
+            available: boolean;
+        };
+        ProposalDraftRequest: {
+            /** @description The listing's full text pasted from the platform; empty to use the e-mail's text */
+            fullDescription: string;
+            /** @description What the draft should stress; may be empty */
+            note: string;
+        };
+        ProposalDraftTextRequest: {
+            text: string;
+        };
         RefreshRequest: {
             /** @description Required for clients without a browser origin */
             refreshToken?: string;
@@ -644,6 +749,11 @@ export interface components {
              */
             language?: "en" | "tr";
             password: string;
+        };
+        SuggestedBid: {
+            amount: components["schemas"]["Money"];
+            /** @enum {string} */
+            type: "fixed" | "hourly";
         };
         VerifyEmailRequest: {
             token: string;
@@ -1033,7 +1143,103 @@ export interface operations {
             };
         };
     };
+    job: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Job"];
+                };
+            };
+        };
+    };
     get_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProposalDraft"];
+                };
+            };
+        };
+    };
+    request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalDraftRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProposalDraft"];
+                };
+            };
+        };
+    };
+    edit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                jobId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalDraftTextRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProposalDraft"];
+                };
+            };
+        };
+    };
+    get_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -1213,6 +1419,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["Profile"];
+                };
+            };
+        };
+    };
+    availability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ProposalDraftAvailability"];
                 };
             };
         };

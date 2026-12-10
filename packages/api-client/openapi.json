@@ -490,7 +490,7 @@
     },
     "/api/v1/jobs" : {
       "get" : {
-        "description" : "Jobs from platform APIs and the jobs read from the workspace's forwarded e-mails.",
+        "description" : "The jobs read from the workspace's forwarded e-mails.",
         "operationId" : "jobs",
         "parameters" : [ {
           "description" : "Only jobs of this platform",
@@ -540,10 +540,153 @@
         "tags" : [ "Jobs" ]
       }
     },
+    "/api/v1/jobs/{jobId}" : {
+      "get" : {
+        "operationId" : "job",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "jobId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Job"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "summary" : "One job of the workspace",
+        "tags" : [ "Jobs" ]
+      }
+    },
+    "/api/v1/jobs/{jobId}/proposal-draft" : {
+      "get" : {
+        "operationId" : "get_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "jobId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProposalDraft"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "summary" : "The proposal draft of a job",
+        "tags" : [ "Proposal drafts" ]
+      },
+      "post" : {
+        "description" : "Starts writing a new revision of the job's draft and returns at once with status `pending`. Poll the draft until its status is `ready` or `failed`; writing takes up to a few minutes. Nothing is sent to the platform.",
+        "operationId" : "request",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "jobId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProposalDraftRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProposalDraft"
+                }
+              }
+            },
+            "description" : "Accepted"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "summary" : "Request a proposal draft for a job",
+        "tags" : [ "Proposal drafts" ]
+      }
+    },
+    "/api/v1/jobs/{jobId}/proposal-draft/text" : {
+      "put" : {
+        "operationId" : "edit",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "jobId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProposalDraftTextRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProposalDraft"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "summary" : "Replace the text of a proposal draft with the user's edit",
+        "tags" : [ "Proposal drafts" ]
+      }
+    },
     "/api/v1/mail-inbox" : {
       "get" : {
         "description" : "The platforms are read from their notification e-mails, forwarded here.",
-        "operationId" : "get_2",
+        "operationId" : "get_3",
         "responses" : {
           "200" : {
             "content" : {
@@ -757,6 +900,29 @@
         } ],
         "summary" : "Replace the workspace's profile",
         "tags" : [ "Profile" ]
+      }
+    },
+    "/api/v1/proposal-drafts/availability" : {
+      "get" : {
+        "description" : "False when the server has no language model configured; clients then hide the feature.",
+        "operationId" : "availability",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProposalDraftAvailability"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "summary" : "Whether proposal drafts can be requested",
+        "tags" : [ "Proposal drafts" ]
       }
     }
   },
@@ -1220,6 +1386,80 @@
         },
         "required" : [ "text" ]
       },
+      "ProposalDraft" : {
+        "type" : "object",
+        "properties" : {
+          "failure" : {
+            "type" : "string",
+            "description" : "Error code of a failed revision, translated like API errors"
+          },
+          "fullDescription" : {
+            "type" : "string"
+          },
+          "language" : {
+            "type" : "string",
+            "description" : "ISO 639-1 code of the text's language"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string",
+            "description" : "`pending` while a revision is being written; the previous text stays meanwhile",
+            "enum" : [ "pending", "ready", "failed" ]
+          },
+          "suggestedBid" : {
+            "$ref" : "#/components/schemas/SuggestedBid"
+          },
+          "text" : {
+            "type" : "string",
+            "description" : "Empty until the first revision is written"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "fullDescription", "note", "status", "text", "updatedAt" ]
+      },
+      "ProposalDraftAvailability" : {
+        "type" : "object",
+        "properties" : {
+          "available" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "available" ]
+      },
+      "ProposalDraftRequest" : {
+        "type" : "object",
+        "properties" : {
+          "fullDescription" : {
+            "type" : "string",
+            "description" : "The listing's full text pasted from the platform; empty to use the e-mail's text",
+            "maxLength" : 20000,
+            "minLength" : 0
+          },
+          "note" : {
+            "type" : "string",
+            "description" : "What the draft should stress; may be empty",
+            "maxLength" : 1000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "fullDescription", "note" ]
+      },
+      "ProposalDraftTextRequest" : {
+        "type" : "object",
+        "properties" : {
+          "text" : {
+            "type" : "string",
+            "maxLength" : 10000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "text" ]
+      },
       "RefreshRequest" : {
         "type" : "object",
         "properties" : {
@@ -1290,6 +1530,19 @@
           }
         },
         "required" : [ "email", "password" ]
+      },
+      "SuggestedBid" : {
+        "type" : "object",
+        "properties" : {
+          "amount" : {
+            "$ref" : "#/components/schemas/Money"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "fixed", "hourly" ]
+          }
+        },
+        "required" : [ "amount", "type" ]
       },
       "VerifyEmailRequest" : {
         "type" : "object",

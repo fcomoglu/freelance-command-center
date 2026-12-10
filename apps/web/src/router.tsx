@@ -5,6 +5,7 @@ import { AppLayout } from './pages/app-layout';
 import { AuthLayout } from './pages/auth-layout';
 import { ForgotPasswordPage } from './pages/forgot-password';
 import { JobAlertsPage } from './pages/job-alerts';
+import { JobProposalPage } from './pages/job-proposal';
 import { JobsPage } from './pages/jobs';
 import { MessagesPage } from './pages/messages';
 import { NotificationsPage } from './pages/notifications';
@@ -87,6 +88,14 @@ const appLayoutRoute = createRoute({
 
 const jobsRoute = createRoute({ getParentRoute: () => appLayoutRoute, path: '/', component: JobsPage });
 
+const jobProposalRoute = createRoute({
+  getParentRoute: () => appLayoutRoute,
+  path: '/jobs/$jobId/proposal',
+  component: function JobProposalRouteComponent() {
+    return <JobProposalPage jobId={jobProposalRoute.useParams().jobId} />;
+  },
+});
+
 const jobAlertsRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: '/job-alerts',
@@ -132,6 +141,7 @@ const routeTree = rootRoute.addChildren([
   ]),
   appLayoutRoute.addChildren([
     jobsRoute,
+    jobProposalRoute,
     messagesRoute,
     notificationsRoute,
     jobAlertsRoute,

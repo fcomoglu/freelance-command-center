@@ -52,6 +52,13 @@ class TestSupportConfiguration {
         return new FakePushSender();
     }
 
+    /** Replaces Claude. */
+    @Bean
+    @Primary
+    FakeLanguageModel fakeLanguageModel() {
+        return new FakeLanguageModel();
+    }
+
     @Bean
     Mailbox mailbox(MailpitContainer mailpit) {
         return new Mailbox(mailpit.apiUrl());

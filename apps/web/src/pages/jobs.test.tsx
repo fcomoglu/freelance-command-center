@@ -1,6 +1,7 @@
 import { type components } from '@fcc/api-client';
 import { cleanup, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ok, renderScreen } from '../test-support';
@@ -10,6 +11,22 @@ type Job = components['schemas']['Job'];
 
 const api = vi.hoisted(() => ({ GET: vi.fn() }));
 vi.mock('../api', () => ({ api: { fetchClient: api } }));
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({
+    to,
+    params,
+    children,
+    ...rest
+  }: {
+    to: string;
+    params: { jobId: string };
+    children: ReactNode;
+  }) => (
+    <a href={to.replace('$jobId', params.jobId)} {...rest}>
+      {children}
+    </a>
+  ),
+}));
 
 const fixedPrice: Job = {
   id: 'j-1',
@@ -42,7 +59,32 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
+/** Answers the feed with `jobs` and the proposal availability with `proposals`. */
+function serve(jobs: Job[], proposals: boolean) {
+  api.GET.mockImplementation(async (path: string) =>
+    path === '/api/v1/proposal-drafts/availability'
+      ? ok({ available: proposals })
+      : ok({ items: jobs, nextCursor: null }),
+  );
+}
+
 describe('JobsPage', () => {
+  it('links every job to its proposal page when proposal drafts are set up', async () => {
+    serve([fixedPrice], true);
+    await renderScreen(<JobsPage />);
+
+    const link = await screen.findByRole('link', { name: 'Create proposal' });
+    expect(link.getAttribute('href')).toBe('/jobs/j-1/proposal');
+  });
+
+  it('offers no proposals when the server has no language model', async () => {
+    serve([fixedPrice], false);
+    await renderScreen(<JobsPage />);
+
+    await screen.findByRole('article');
+    expect(screen.queryByRole('link', { name: 'Create proposal' })).toBeNull();
+  });
+
   it('shows each job with its platform, budget, bids and skills', async () => {
     api.GET.mockResolvedValue(ok({ items: [fixedPrice, hourly], nextCursor: null }));
     await renderScreen(<JobsPage />);
