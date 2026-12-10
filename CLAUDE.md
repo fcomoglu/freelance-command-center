@@ -30,7 +30,7 @@ docs/
   architecture.md   System overview, modules, data flow
   adr/              Architecture Decision Records (one file per decision)
   setup.md          Local setup beyond the quick start: push, forwarded e-mails
-infra/              Docker Compose files (local, production), the deploy hook and the Cloudflare inbound mail Worker
+infra/              Docker Compose files (local, production) and the deploy hook
 .github/            CI workflow and Dependabot configuration
 ```
 
@@ -196,9 +196,8 @@ locally and for integration tests; integration tests are skipped when Docker is 
 | Run the images locally (http://localhost:8081) | `docker compose -f infra/compose.yaml -f infra/compose.app.yaml up --build` |
 | Production stack (on the host; settings in `infra/.env` and `apps/api/.env`) | `docker compose -f infra/compose.prod.yaml up -d --build` |
 | Deploy `main` to production (remote `prod` = the host's `fcc.git`, see docs/architecture.md#production) | `git push prod main` |
-| Deploy the inbound mail Worker (Cloudflare) | `cd infra/cloudflare/inbound-mail-worker && npx wrangler@latest deploy` |
 | Local e-mail inbox (Mailpit) | `http://localhost:8025` |
-| Deliver a forwarded platform e-mail locally (`INBOUND_MAIL_SECRET` set in `apps/api/.env`) | `curl -H "Authorization: Bearer <secret>" -H "X-Envelope-To: <inbox address>" -H "Content-Type: message/rfc822" --data-binary @mail.eml http://localhost:8080/api/v1/inbound-mail` |
+| Deliver a forwarded platform e-mail locally (`INBOUND_SMTP_ENABLED=true` in `apps/api/.env`) | `curl smtp://localhost:2525 --mail-from test@example.com --mail-rcpt <inbox address> --upload-file mail.eml` |
 
 CI (`.github/workflows/ci.yml`) runs the API build, the client checks (i18n, format, lint, type-check, tests, web
 build) and builds both container images on every push to `main` and every pull request.

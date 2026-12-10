@@ -6,6 +6,7 @@ import static org.awaitility.Awaitility.await;
 import com.freelancecommandcenter.ApiClient;
 import com.freelancecommandcenter.FakePushSender;
 import com.freelancecommandcenter.IntegrationTest;
+import com.freelancecommandcenter.MailDelivery;
 import com.freelancecommandcenter.notification.application.port.out.PushSender.PushMessage;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -16,7 +17,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
 /** From a forwarded platform mail that no parser understands, through the feed to a push message and read state. */
@@ -27,6 +27,9 @@ class NotificationFeedIT {
 
     @Autowired
     private ApiClient api;
+
+    @Autowired
+    private MailDelivery mails;
 
     @Autowired
     private FakePushSender push;
@@ -116,14 +119,7 @@ class NotificationFeedIT {
     }
 
     private void deliver(String recipient, String mail) {
-        HttpHeaders headers = new HttpHeaders();
-        headers.setBearerAuth("test-inbound-secret");
-        headers.set("X-Envelope-To", recipient);
-        api.postRaw(
-                "/api/v1/inbound-mail",
-                mail.getBytes(StandardCharsets.UTF_8),
-                MediaType.parseMediaType("message/rfc822"),
-                headers);
+        mails.deliver(recipient, mail);
     }
 
     /** An HTML-only Fiverr mail; no parser reads Fiverr mails, and the Message-ID follows from the subject. */

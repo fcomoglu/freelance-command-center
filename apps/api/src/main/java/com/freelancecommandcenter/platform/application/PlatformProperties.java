@@ -14,14 +14,11 @@ public record PlatformProperties(@DefaultValue Mail mail) {
 
     /**
      * @param inboundDomain the domain of the workspace inbox addresses
-     * @param webhookSecret bearer token of the mail routing service that posts inbound mail; the webhook rejects
-     *     every request while it is empty
      * @param maxSize larger mails are rejected
      * @param smtp the SMTP server that receives mail for the inbound domain directly
      */
     public record Mail(
             @DefaultValue("inbound.localhost") String inboundDomain,
-            @DefaultValue("") String webhookSecret,
             @DefaultValue("5MB") DataSize maxSize,
             @DefaultValue Smtp smtp) {}
 

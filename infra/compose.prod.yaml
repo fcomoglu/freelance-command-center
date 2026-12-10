@@ -52,7 +52,7 @@ services:
     depends_on:
       - api
 
-  # The only way in: Cloudflare forwards the app's hostname to http://web:80 (configured on the tunnel).
+  # The only way in for HTTP: Cloudflare forwards the app's hostname to http://web:80 (configured on the tunnel).
   tunnel:
     image: cloudflare/cloudflared:2026.12.0
     restart: unless-stopped

@@ -7,6 +7,7 @@ import com.freelancecommandcenter.ApiClient;
 import com.freelancecommandcenter.FakeMailParser;
 import com.freelancecommandcenter.FakePushSender;
 import com.freelancecommandcenter.IntegrationTest;
+import com.freelancecommandcenter.MailDelivery;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Base64;
@@ -16,24 +17,23 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
 /**
- * Forwarded platform e-mails: the inbox address, the webhook of the mail routing service, the mail list and the private
- * jobs read from the mails.
+ * Forwarded platform e-mails: the inbox address, delivery over SMTP, the mail list and the private jobs read from the
+ * mails.
  */
 @IntegrationTest
 class InboundMailIT {
-
-    private static final MediaType RFC822 = MediaType.parseMediaType("message/rfc822");
 
     @Autowired
     private ApiClient api;
 
     @Autowired
     private FakePushSender push;
+
+    @Autowired
+    private MailDelivery mails;
 
     @Test
     void mailsForwardedToTheInboxAreListedNewestFirstOnceEach() {
@@ -42,8 +42,8 @@ class InboundMailIT {
         assertThat(address).matches("[a-z2-7]{20}@inbound\\.localhost");
 
         String bionluk = mail("Bionluk <noreply@bionluk.com>", "Yeni alıcı isteği", "<a-" + UUID.randomUUID() + ">");
-        assertThat(deliver(address, bionluk).getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
-        assertThat(deliver(address, bionluk).getStatusCode()).isEqualTo(HttpStatus.ACCEPTED);
+        assertThat(deliver(address, bionluk)).isTrue();
+        assertThat(deliver(address, bionluk)).isTrue();
         deliver(
                 address.replace("@", "+tag@"),
                 mail("Friend <friend@example.com>", "Hello", "<b-" + UUID.randomUUID() + ">"));
@@ -140,30 +140,33 @@ class InboundMailIT {
 
         assertThat(renewed).isNotEqualTo(old);
         assertThat(address(user)).isEqualTo(renewed);
-        assertThat(deliver(old, mail("noreply@bionluk.com", "Lost", "<c-" + UUID.randomUUID() + ">"))
-                        .getStatusCode())
-                .isEqualTo(HttpStatus.ACCEPTED);
+        assertThat(deliver(old, mail("noreply@bionluk.com", "Lost", "<c-" + UUID.randomUUID() + ">")))
+                .isFalse();
         assertThat(items(api.get("/api/v1/inbound-mails", user))).isEmpty();
     }
 
     @Test
-    void theWebhookRequiresTheRoutingServicesSecretAndAMimeMessage() {
+    void aForwardedMailIsReceivedWhateverTheSendersMailPolicy() {
         HttpHeaders user = api.newSignedInUser();
-        String address = address(user);
-        HttpHeaders wrongSecret = new HttpHeaders();
-        wrongSecret.setBearerAuth("guess");
-        wrongSecret.set("X-Envelope-To", address);
+        // Upwork publishes a reject DMARC policy, which a forwarded mail cannot pass.
+        String upwork =
+                mail("Upwork <upwork@email.upwork.com>", "You have a new message", "<u-" + UUID.randomUUID() + ">");
 
-        assertThat(api.postRaw("/api/v1/inbound-mail", bytes(mail("a@bionluk.com", "x", "<d>")), RFC822, wrongSecret)
-                        .getStatusCode())
-                .isEqualTo(HttpStatus.UNAUTHORIZED);
-        HttpHeaders userToken = new HttpHeaders();
-        userToken.addAll(user);
-        userToken.set("X-Envelope-To", address);
-        assertThat(api.postRaw("/api/v1/inbound-mail", bytes(mail("a@bionluk.com", "x", "<e>")), RFC822, userToken)
-                        .getStatusCode())
-                .isEqualTo(HttpStatus.UNAUTHORIZED);
-        assertThat(items(api.get("/api/v1/inbound-mails", user))).isEmpty();
+        assertThat(deliver(address(user), upwork)).isTrue();
+
+        assertThat(items(api.get("/api/v1/inbound-mails", user)))
+                .singleElement()
+                .satisfies(mail -> assertThat(mail)
+                        .containsEntry("platform", "upwork")
+                        .containsEntry("sender", "upwork@email.upwork.com"));
+    }
+
+    @Test
+    void mailToAnAddressNoWorkspaceHasIsRefused() {
+        String unknown = "nobody" + UUID.randomUUID().toString().substring(0, 8) + "@inbound.localhost";
+
+        assertThat(deliver(unknown, mail("noreply@bionluk.com", "Lost", "<n-" + UUID.randomUUID() + ">")))
+                .isFalse();
     }
 
     /** Sets the user's job filter to {@code keyword} on Arc.dev and registers a phone; returns its push token. */
@@ -178,11 +181,8 @@ class InboundMailIT {
         return (String) api.get("/api/v1/mail-inbox", user).getBody().get("address");
     }
 
-    private ResponseEntity<Map<String, Object>> deliver(String recipient, String mail) {
-        HttpHeaders headers = new HttpHeaders();
-        headers.setBearerAuth("test-inbound-secret");
-        headers.set("X-Envelope-To", recipient);
-        return api.postRaw("/api/v1/inbound-mail", bytes(mail), RFC822, headers);
+    private boolean deliver(String recipient, String mail) {
+        return mails.deliver(recipient, mail);
     }
 
     private static String mail(String from, String subject, String messageId) {
@@ -217,10 +217,6 @@ class InboundMailIT {
                 + "\r\n"
                 + html + "\r\n"
                 + "--b1--\r\n";
-    }
-
-    private static byte[] bytes(String mail) {
-        return mail.getBytes(StandardCharsets.UTF_8);
     }
 
     @SuppressWarnings("unchecked")

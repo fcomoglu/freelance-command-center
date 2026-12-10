@@ -1,6 +1,6 @@
 # 19. Receive forwarded mail over SMTP
 
-- Status: accepted
+- Status: accepted; keeping the webhook is superseded by [ADR 0020](0020-smtp-as-the-only-way-mail-comes-in.md)
 - Date: 2026-12-10
 - Supersedes: the mail routing service of [ADR 0016](0016-single-host-deployment-behind-cloudflare.md) as the way
   production receives forwarded mail

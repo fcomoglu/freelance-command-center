@@ -17,12 +17,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 // All test requests come from one IP address; per-IP limiting is covered by AuthRateLimitFilterTest.
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = {
-            "fcc.identity.auth-requests-per-ip-per-minute=100000",
-            "fcc.platform.mail.webhook-secret=test-inbound-secret",
-            "fcc.platform.mail.smtp.enabled=true",
-            "fcc.platform.mail.smtp.port=0"
-        })
+        properties = {"fcc.identity.auth-requests-per-ip-per-minute=100000", "fcc.platform.mail.smtp.enabled=true"})
 @Import({TestcontainersConfiguration.class, TestSupportConfiguration.class})
 @Testcontainers(disabledWithoutDocker = true)
 public @interface IntegrationTest {}
