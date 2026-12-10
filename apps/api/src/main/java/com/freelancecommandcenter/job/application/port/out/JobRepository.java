@@ -1,6 +1,7 @@
 package com.freelancecommandcenter.job.application.port.out;
 
 import com.freelancecommandcenter.job.domain.Job;
+import com.freelancecommandcenter.shared.id.JobId;
 import com.freelancecommandcenter.shared.id.WorkspaceId;
 import com.freelancecommandcenter.shared.pagination.KeysetCursor;
 import com.freelancecommandcenter.shared.platform.PlatformCode;
@@ -10,6 +11,8 @@ import java.util.Optional;
 public interface JobRepository {
 
     Optional<Job> findByListing(WorkspaceId owner, PlatformCode platform, String externalId);
+
+    Optional<Job> findById(JobId id);
 
     void save(Job job);
 

@@ -2,6 +2,7 @@ package com.freelancecommandcenter.job.adapter.out.persistence;
 
 import com.freelancecommandcenter.job.application.port.out.JobRepository;
 import com.freelancecommandcenter.job.domain.Job;
+import com.freelancecommandcenter.shared.id.JobId;
 import com.freelancecommandcenter.shared.id.WorkspaceId;
 import com.freelancecommandcenter.shared.pagination.KeysetCursor;
 import com.freelancecommandcenter.shared.platform.PlatformCode;
@@ -25,6 +26,11 @@ class JobPersistenceAdapter implements JobRepository {
     public Optional<Job> findByListing(WorkspaceId owner, PlatformCode platform, String externalId) {
         return jobs.findByOwnerWorkspaceIdAndPlatformAndExternalId(owner.value(), platform.value(), externalId)
                 .map(JobEntity::toDomain);
+    }
+
+    @Override
+    public Optional<Job> findById(JobId id) {
+        return jobs.findById(id.value()).map(JobEntity::toDomain);
     }
 
     @Override

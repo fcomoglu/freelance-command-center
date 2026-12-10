@@ -31,6 +31,7 @@
         <bouncycastle.version>1.87</bouncycastle.version>
         <subethasmtp.version>7.1.7</subethasmtp.version>
         <jsoup.version>1.21.1</jsoup.version>
+        <anthropic-java.version>3.20.0</anthropic-java.version>
     </properties>
 
     <dependencyManagement>
@@ -146,6 +147,11 @@
             <version>${subethasmtp.version}</version>
         </dependency>
         <!-- Reads the HTML part of platform mails whose plain text a forwarding mailbox rewrote -->
+        <dependency>
+            <groupId>com.anthropic</groupId>
+            <artifactId>anthropic-java</artifactId>
+            <version>${anthropic-java.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.jsoup</groupId>
             <artifactId>jsoup</artifactId>

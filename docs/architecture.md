@@ -148,8 +148,8 @@ Reasons in [ADR 0015](adr/0015-platform-notification-feed.md).
 | `job` | The jobs of each workspace, read from its forwarded e-mails: normalized listings and de-duplication. |
 | `messaging` | The inbox: conversations and messages from every platform, per workspace, with unread state. |
 | `matching` | Per-workspace job filters, rule-based pre-filtering and fit scores; re-scores when the profile or filters change. |
-| `proposal` | Proposal drafts the user submits on the platform, and their outcomes (viewed → shortlisted → won / lost) from the platforms' e-mails. |
-| `ai` | Claude integration: scoring, drafting, pricing. Prompt templates, caching strategy, usage/cost tracking per workspace. |
+| `proposal` | Proposal drafts for a job, written by the language model on the user's request from the job, the profile and an optional pasted listing and note; the user edits and copies them and submits on the platform ([ADR 0022](adr/0022-proposal-drafts-with-claude-on-request.md)). Proposal outcomes from the platforms' e-mails (planned). |
+| `ai` | Claude behind the `LanguageModel` API: structured answers with the configured model and effort per task, cached prompt prefixes, server-side fallback on a declined request, and token usage per call and workspace. |
 | `notification` | The notification feed (proposal decisions, platform notices), the phones registered for push, and delivery of new jobs, messages and notifications: push (mobile), e-mail and in-app. |
 | `shared` | Cross-cutting kernel: IDs (including `WorkspaceId`), platform codes, money, pagination, error model, HTTP client settings. Kept deliberately small. |
 
@@ -232,25 +232,25 @@ sequenceDiagram
     J->>J: normalize, de-duplicate per workspace
     J->>M: JobPublished (event)
     M->>M: rule-based pre-filter (the owner's filter)
-    M->>A: score (only jobs that pass the filter)
-    A-->>M: fit score + reasons
-    M->>N: JobMatched (event), notify if score >= workspace threshold
-    Note over R: User opens the job and asks for a draft
-    R->>A: draft proposal (profile + job)
-    A-->>R: draft text + suggested price
+    M->>N: JobMatched (event), notify
+    Note over R: The user asks for a draft of one job (202, status pending)
+    R->>R: ProposalDraftRequested (event), written in the background
+    R->>A: profile + job (+ pasted listing, note)
+    A-->>R: draft text + suggested bid + language
+    Note over R: The client polls until the draft is ready
     Note over R: The user submits the approved draft on the platform
     P-->>R: ProposalStatusChanged (event) from a forwarded e-mail
 ```
 
 ## AI cost strategy
 
-1. **Filter before calling the model.** Cheap deterministic rules (stack keywords, budget, client verification,
-   competition) remove most listings before any AI call.
-2. **Prompt caching.** The system prompt and the freelancer profile form a stable, cached prefix; only the job text
+1. **On request only.** The model is called when the user asks for a draft; nothing is scored or drafted
+   automatically.
+2. **Prompt caching.** The instructions and the freelancer profile form a stable, cached prefix; only the job text
    varies.
-3. **Batch API** for non-urgent bulk scoring (lower price, asynchronous).
-4. **Model per task** is configuration, not code: each AI use case has its own model and effort setting.
-5. **Usage tracking.** Every call stores token usage and cost so limits and reports are possible per user.
+3. **Model and effort per task** are configuration (`fcc.ai.model`, `fcc.ai.efforts.<task>`), not code.
+4. **Usage tracking.** Every call stores its tokens (input, output, cache writes and reads) in `ai.usage`, so cost
+   reports and limits per workspace are possible.
 
 ## Internationalization
 

@@ -64,6 +64,11 @@ springdoc:
     path: /api/docs
 
 fcc:
+  ai:
+    api-key: ${ANTHROPIC_API_KEY:}
+    model: ${AI_MODEL:claude-opus-5-5}
+    efforts:
+      proposal-draft: high
   identity:
     web-base-url: http://localhost:5173
     web-origins:

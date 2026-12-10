@@ -39,6 +39,10 @@ export function Button({
 export const primaryLinkClass =
   'inline-flex min-h-10 items-center justify-center rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover';
 
+/** A link styled as a secondary button. */
+export const secondaryLinkClass =
+  'inline-flex min-h-10 items-center justify-center rounded-xl border border-line-strong bg-surface px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-subtle';
+
 type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;
   hint?: string;

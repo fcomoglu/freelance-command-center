@@ -1,6 +1,6 @@
 # Local setup
 
-How to run the application locally with real platform e-mails and on a phone. The basic quick start is in the
+How to run the application locally with real platform e-mails, on a phone and with Claude for proposal drafts. The basic quick start is in the
 [README](../README.md#getting-started); the full command list is in [CLAUDE.md](../CLAUDE.md#commands).
 
 ## Mobile app
@@ -45,3 +45,17 @@ mailbox sends the platforms' notification e-mails there.
   [Production](architecture.md#production)).
 - Locally, the API takes mail on port 2525 (`INBOUND_SMTP_ENABLED=true` in `apps/api/.env`); deliver a saved `.eml`
   file with the `curl` command from [CLAUDE.md](../CLAUDE.md#commands).
+
+## Proposal drafts with Claude
+
+Proposal drafts need an Anthropic API key ([ADR 0022](adr/0022-proposal-drafts-with-claude-on-request.md)). Create
+one in the [Claude Console](https://platform.claude.com/) and set it in `apps/api/.env`:
+
+```
+ANTHROPIC_API_KEY=sk-ant-...
+```
+
+Without a key the API starts as usual and the clients hide **Create proposal**. Each draft is billed to the key's
+account; the tokens of every call are stored in the `ai.usage` table. The model (`AI_MODEL`, default
+`claude-opus-5-5`) and the effort per task (`fcc.ai.efforts.*` in `application.yaml`) are configuration. Tests never
+call Claude.
