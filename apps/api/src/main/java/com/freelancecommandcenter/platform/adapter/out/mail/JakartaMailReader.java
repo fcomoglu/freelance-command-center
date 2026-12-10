@@ -67,7 +67,7 @@ class JakartaMailReader implements MailReader {
                     collect(multipart.getBodyPart(index), bodies);
                 }
             } else if (bodies.text == null && part.isMimeType("text/plain")) {
-                bodies.text = (String) part.getContent();
+                bodies.text = lineFeeds((String) part.getContent());
             } else if (bodies.html == null && part.isMimeType("text/html")) {
                 bodies.html = (String) part.getContent();
             }
@@ -75,6 +75,11 @@ class JakartaMailReader implements MailReader {
             // An unknown charset or a broken encoding loses only this part; the raw mail is kept for a later reading.
             log.warn("Skipped an undecodable body part: {}", exception.getMessage());
         }
+    }
+
+    /** Mail travels with CRLF line ends; the text is kept with the line feeds the rest of the application uses. */
+    private static String lineFeeds(String text) {
+        return text.replace("\r\n", "\n");
     }
 
     private static final class Bodies {

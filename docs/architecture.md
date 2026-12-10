@@ -77,11 +77,8 @@ Patterns in the `platform` module (reasons in [ADR 0010](adr/0010-architecture-s
   [ADR 0019](adr/0019-receive-forwarded-mail-over-smtp.md)). It applies no SPF, DKIM or DMARC policy, as a forwarded
   mail fails them by nature; the secret address decides who may deliver, and mail to an address no workspace has is
   refused at `RCPT`.
-- A mail routing service can deliver instead, by posting the raw MIME message to `POST /api/v1/inbound-mail` with the
-  envelope recipient in `X-Envelope-To` and the shared secret (`INBOUND_MAIL_SECRET`) as bearer token; the Email
-  Worker in `infra/cloudflare/inbound-mail-worker` does this for Cloudflare Email Routing, which however refuses
-  forwarded mail of senders with a strict DMARC policy. The webhook has its own security filter chain, because the
-  caller is a service, not a user.
+- SMTP is the only way mail comes in ([ADR 0020](adr/0020-smtp-as-the-only-way-mail-comes-in.md)); tests and local
+  development deliver over SMTP too.
 - The sender's domain names the platform (its `MailSource`). Every mail is stored once per Message-ID with its raw
   message (`platform.inbound_mails`) and listed for the workspace (`/api/v1/inbound-mails`) as `processed`,
   `unrecognized` (platform known, no parser understands the mail) or `unknown_sender`.

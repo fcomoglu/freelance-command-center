@@ -55,6 +55,14 @@ class JakartaMailReaderTest {
     }
 
     @Test
+    void theTextKeepsLineFeedsWhereTheMailHadCrlfLineEnds() {
+        // bytes() sends the lines with CRLF ends, as mail travels.
+        MailMessage mail = reader.read(bytes("From: jobs@arc.dev\nSubject: Hello\n\nFirst\nSecond\n"));
+
+        assertThat(mail.text()).contains("First\nSecond\n");
+    }
+
+    @Test
     void aMailWithoutOptionalHeadersOrABodyIsStillRead() {
         MailMessage mail = reader.read(bytes("Subject: Hello\n\n"));
 

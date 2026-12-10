@@ -2,7 +2,7 @@ spring:
   application:
     name: fcc-api
   config:
-    # Local secrets such as INBOUND_MAIL_SECRET (see .env.example); environment variables work as well.
+    # Local settings (see .env.example); environment variables work as well.
     import: optional:file:.env[.properties]
   docker:
     compose:
@@ -72,7 +72,6 @@ fcc:
   platform:
     mail:
       inbound-domain: ${INBOUND_MAIL_DOMAIN:inbound.localhost}
-      webhook-secret: ${INBOUND_MAIL_SECRET:}
       smtp:
         enabled: ${INBOUND_SMTP_ENABLED:false}
         port: ${INBOUND_SMTP_PORT:2525}

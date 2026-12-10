@@ -29,7 +29,7 @@ React Native clients on a generated, typed API contract, and a containerized pro
 ```mermaid
 flowchart LR
     clients([Web · Mobile]) -->|REST, OpenAPI| api
-    webhook([Forwarded e-mails<br/>Freelancer.com · Upwork · Fiverr · Bionluk · Arc.dev]) --> platform
+    smtp([Forwarded e-mails over SMTP<br/>Freelancer.com · Upwork · Fiverr · Bionluk · Arc.dev]) --> platform
     subgraph api [Spring Boot API — one deployable, nine modules]
         platform -->|JobDiscovered| job -->|JobPublished| matching -->|JobMatched| notification
         platform -->|MessageReceived| messaging -->|MessageArrived| notification
@@ -57,7 +57,7 @@ the [decision records](docs/adr).
 ### Hexagonal architecture and DDD inside each module
 
 - `domain` (plain Java: no Spring, no JPA) → `application` (one use case class per use case, outbound ports, events)
-  → `adapter.in` (REST controllers, the mail webhook) and `adapter.out` (JPA, Redis, mail parsing, SMTP, push).
+  → `adapter.in` (REST controllers, the SMTP server for forwarded mail) and `adapter.out` (JPA, Redis, mail parsing, SMTP, push).
   **ArchUnit** tests enforce the direction of every dependency.
 - **Aggregates** guard their invariants and change only through their methods (`User`, `Conversation`,
   `JobFilter`, `Job`); one aggregate per transaction, others react to its events.
@@ -84,8 +84,7 @@ the [decision records](docs/adr).
 - **Spring Web MVC** with RFC 9457 **Problem Details** (stable error codes, translated by the clients) and Bean
   Validation; **springdoc** generates the OpenAPI contract, which is committed and checked in CI.
 - **Jakarta Mail** reads the forwarded MIME messages; **RestClient** calls the Expo Push Service.
-- **Spring Security:** two filter chains (users with JWT bearer tokens, the mail webhook with a service secret);
-  OAuth 2 resource server for self-issued **RS256 JWTs**; Argon2id password hashing.
+- **Spring Security:** OAuth 2 resource server for self-issued **RS256 JWTs**; Argon2id password hashing.
 - **Spring Data JPA** for aggregates and **JdbcClient** for queries; **Flyway** migrations; `SELECT ... FOR UPDATE`
   where ordering matters.
 - **Spring Data Redis** for sign-in attempt limits and per-IP rate limiting.
@@ -121,7 +120,7 @@ the [decision records](docs/adr).
 - **Production:** one arm64 host on Hetzner Cloud running Docker Compose (API, web, PostgreSQL, Redis, daily
   backups). **Cloudflare Tunnel** is the only way in for HTTP: the host publishes only the SMTP port.
 - **Inbound mail:** the API runs its own **SMTP server** for forwarded platform e-mails, so the senders' DMARC
-  policies cannot reject them; a webhook (with a Cloudflare **Email Worker** in TypeScript) is the alternative.
+  policies cannot reject them.
 - **Outbound mail** through an SMTP relay with SPF, DKIM and DMARC.
 - **Delivery:** GitHub Actions builds and tests the API and the clients and builds both images on every pull request;
   a release is a `git push` to the host, whose hook rebuilds and restarts the changed services.
@@ -138,7 +137,7 @@ the [decision records](docs/adr).
 | Mobile | Expo (React Native), Expo Router, Expo Notifications (FCM), expo-secure-store |
 | Shared client code | Typed API client generated from the OpenAPI spec (openapi-typescript, openapi-fetch), shared translations |
 | Build and quality | Maven, npm workspaces, JUnit 5, Testcontainers, ArchUnit, JaCoCo, Spotless, Vitest, Jest |
-| Infrastructure | Docker, Docker Compose, nginx, Cloudflare (Tunnel, Email Routing, Workers), Hetzner Cloud, GitHub Actions |
+| Infrastructure | Docker, Docker Compose, nginx, Cloudflare (Tunnel, DNS), Hetzner Cloud, GitHub Actions |
 
 ## Repository layout
 
@@ -147,7 +146,7 @@ apps/api        Spring Boot backend (modular monolith)
 apps/web        React web client
 apps/mobile     Expo mobile client
 packages/       Typed API client and shared translations
-infra/          Docker Compose files, deploy hook, Cloudflare Email Worker
+infra/          Docker Compose files, deploy hook
 docs/           Architecture, decision records, local setup
 ```
 

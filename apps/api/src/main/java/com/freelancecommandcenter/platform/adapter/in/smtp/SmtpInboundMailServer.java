@@ -20,8 +20,7 @@ import org.subethamail.smtp.RejectException;
 import org.subethamail.smtp.server.SMTPServer;
 
 /**
- * Receives forwarded platform e-mails for the inbound domain over SMTP, without a mail routing service in between
- * (ADR 0019). It applies no SPF, DKIM or DMARC policy: a forwarded mail fails them by nature, and the secret inbox
+ * Receives forwarded platform e-mails for the inbound domain over SMTP (ADR 0019). It applies no SPF, DKIM or DMARC policy: a forwarded mail fails them by nature, and the secret inbox
  * address already decides who may deliver. Mail to an address no workspace has is refused at RCPT, before its data
  * is sent.
  */

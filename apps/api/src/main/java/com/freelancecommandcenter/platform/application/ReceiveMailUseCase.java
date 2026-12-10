@@ -87,7 +87,7 @@ public class ReceiveMailUseCase {
     }
 
     /**
-     * @param recipient the envelope recipient reported by the mail routing service
+     * @param recipient the envelope recipient
      * @throws MailReader.UnreadableMailException when {@code raw} is not a MIME message
      */
     @Transactional
@@ -138,7 +138,7 @@ public class ReceiveMailUseCase {
     }
 
     /**
-     * A parser that fails on an unexpected mail must not reject it: the routing service would retry it forever. The
+     * A parser that fails on an unexpected mail must not reject it: the forwarding server would retry it forever. The
      * mail is stored as unrecognized instead, and its raw message stays available for a fixed parser.
      */
     private Optional<ParsedMail> parse(PlatformCode platform, MailMessage message, Instant receivedAt) {
