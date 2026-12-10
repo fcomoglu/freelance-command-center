@@ -29,6 +29,7 @@
         <spotless.version>3.12.0</spotless.version>
         <palantir-java-format.version>2.103.0</palantir-java-format.version>
         <bouncycastle.version>1.87</bouncycastle.version>
+        <subethasmtp.version>7.1.7</subethasmtp.version>
     </properties>
 
     <dependencyManagement>
@@ -136,6 +137,12 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+        <!-- SMTP server that receives forwarded platform e-mails directly (ADR 0019) -->
+        <dependency>
+            <groupId>com.github.davidmoten</groupId>
+            <artifactId>subethasmtp</artifactId>
+            <version>${subethasmtp.version}</version>
         </dependency>
 
         <!-- Operations -->

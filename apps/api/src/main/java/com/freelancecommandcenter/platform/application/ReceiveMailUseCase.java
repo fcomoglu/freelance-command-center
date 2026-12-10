@@ -80,13 +80,19 @@ public class ReceiveMailUseCase {
         DISCARDED
     }
 
+    /** Whether {@code recipient} is the address of a workspace inbox, so a mail to it is worth receiving. */
+    @Transactional(readOnly = true)
+    public boolean accepts(String recipient) {
+        return inbox(recipient).isPresent();
+    }
+
     /**
      * @param recipient the envelope recipient reported by the mail routing service
      * @throws MailReader.UnreadableMailException when {@code raw} is not a MIME message
      */
     @Transactional
     public Outcome receive(String recipient, byte[] raw) {
-        Optional<MailInbox> inbox = MailInbox.localPartOf(recipient, domain).flatMap(inboxes::findByLocalPart);
+        Optional<MailInbox> inbox = inbox(recipient);
         if (inbox.isEmpty()) {
             return Outcome.UNKNOWN_RECIPIENT;
         }
@@ -125,6 +131,10 @@ public class ReceiveMailUseCase {
         content.messages().forEach(item -> events.publishEvent(new MessageReceived(item, workspace)));
         content.notifications().forEach(item -> events.publishEvent(new NotificationReceived(item, workspace)));
         return Outcome.STORED;
+    }
+
+    private Optional<MailInbox> inbox(String recipient) {
+        return MailInbox.localPartOf(recipient, domain).flatMap(inboxes::findByLocalPart);
     }
 
     /**
