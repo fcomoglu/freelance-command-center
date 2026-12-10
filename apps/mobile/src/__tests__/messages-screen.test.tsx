@@ -3,7 +3,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 
 import { api } from '@/api';
-import MessagesScreen from '@/app/(app)/messages';
+import MessagesScreen from '@/app/(app)/(tabs)/messages';
 import { ok, renderScreen } from '@/test-support';
 
 type Conversation = components['schemas']['Conversation'];

@@ -1,6 +1,7 @@
 import { type components, type Platform, platforms, unwrap } from '@fcc/api-client';
 import { formatBudget, formatRelativeTime } from '@fcc/i18n';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
@@ -20,7 +21,10 @@ const PAGE_SIZE = 20;
 // Jobs arrive with the platforms' alert e-mails, which come in batches; polling more often would rarely find more.
 const REFRESH_INTERVAL_MS = 60_000;
 
-/** The job feed: newest jobs first; pull to refresh, scroll to load more, tap to open the job on its platform. */
+/**
+ * The job feed: newest jobs first; pull to refresh, scroll to load more, tap to open the job on its platform, and
+ * "Create proposal" when the server has a language model.
+ */
 export default function JobsScreen() {
   const { t } = useTranslation();
   const [platform, setPlatform] = useState<Platform | undefined>();
@@ -38,6 +42,11 @@ export default function JobsScreen() {
     refetchInterval: REFRESH_INTERVAL_MS,
   });
   const jobs = feed.data?.pages.flatMap((page) => page.items) ?? [];
+  const proposals = useQuery({
+    queryKey: ['proposal-availability'],
+    queryFn: ({ signal }) => unwrap(api.fetchClient.GET('/api/v1/proposal-drafts/availability', { signal })),
+  });
+  const canPropose = proposals.data?.available === true;
 
   return (
     <ThemedView style={styles.container}>
@@ -45,7 +54,7 @@ export default function JobsScreen() {
         <FlatList
           data={jobs}
           keyExtractor={(job) => job.id}
-          renderItem={({ item }) => <JobCard job={item} now={feed.dataUpdatedAt} />}
+          renderItem={({ item }) => <JobCard job={item} now={feed.dataUpdatedAt} canPropose={canPropose} />}
           contentContainerStyle={styles.list}
           ListHeaderComponent={
             <View style={styles.header}>
@@ -127,7 +136,7 @@ function Chip({ label, selected, onPress }: { label: string; selected: boolean; 
 }
 
 /** `now` is the time of the last refresh, so relative times advance with every poll. */
-function JobCard({ job, now }: { job: Job; now: number }) {
+function JobCard({ job, now, canPropose }: { job: Job; now: number; canPropose: boolean }) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const language = i18n.resolvedLanguage ?? 'en';
@@ -176,6 +185,19 @@ function JobCard({ job, now }: { job: Job; now: number }) {
           {job.skills.join(' · ')}
         </ThemedText>
       )}
+      {canPropose && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push({ pathname: '/jobs/[jobId]/proposal', params: { jobId: job.id } })}
+          style={({ pressed }) => [
+            styles.proposalButton,
+            { backgroundColor: theme.background, borderColor: theme.lineStrong },
+            pressed && styles.pressed,
+          ]}
+        >
+          <ThemedText type="smallBold">{t('proposal.create')}</ThemedText>
+        </Pressable>
+      )}
     </Pressable>
   );
 }
@@ -193,5 +215,12 @@ const styles = StyleSheet.create({
   tagText: { fontSize: 12, lineHeight: 16 },
   title: { fontSize: 17, lineHeight: 23 },
   budget: { fontFamily: FontFamily.display, fontSize: 16 },
+  proposalButton: {
+    alignSelf: 'flex-start',
+    borderRadius: 12,
+    borderWidth: 1,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.two,
+  },
   pressed: { opacity: 0.7 },
 });

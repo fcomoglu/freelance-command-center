@@ -3,7 +3,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react-nativ
 import { Linking } from 'react-native';
 
 import { api } from '@/api';
-import NotificationsScreen from '@/app/(app)/notifications';
+import NotificationsScreen from '@/app/(app)/(tabs)/notifications';
 import { ok, renderScreen } from '@/test-support';
 
 type Notification = components['schemas']['Notification'];

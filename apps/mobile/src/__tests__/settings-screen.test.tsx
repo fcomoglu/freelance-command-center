@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
 import { api } from '@/api';
-import SettingsScreen from '@/app/(app)/settings';
+import SettingsScreen from '@/app/(app)/(tabs)/settings';
 import i18n from '@/i18n';
 import { disablePush, enablePush, pushEnabled } from '@/push';
 import { ok, renderScreen } from '@/test-support';
