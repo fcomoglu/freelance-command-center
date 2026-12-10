@@ -19,7 +19,9 @@ import org.testcontainers.junit.jupiter.Testcontainers;
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
             "fcc.identity.auth-requests-per-ip-per-minute=100000",
-            "fcc.platform.mail.webhook-secret=test-inbound-secret"
+            "fcc.platform.mail.webhook-secret=test-inbound-secret",
+            "fcc.platform.mail.smtp.enabled=true",
+            "fcc.platform.mail.smtp.port=0"
         })
 @Import({TestcontainersConfiguration.class, TestSupportConfiguration.class})
 @Testcontainers(disabledWithoutDocker = true)

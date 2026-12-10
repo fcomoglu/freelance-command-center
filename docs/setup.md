@@ -40,8 +40,8 @@ mailbox sends the platforms' notification e-mails there.
   listings active (Fiverr sends buyer briefs only for active gigs), turn on e-mail alerts for your saved Upwork job
   searches, and keep Freelancer.com's project e-mails for your skills on. Fiverr has no job board, so its e-mails bring messages, orders and briefs rather than jobs.
 - Jobs read from your e-mails are visible only in your workspace.
-- The address domain is `INBOUND_MAIL_DOMAIN`. In production a mail routing service (Cloudflare Email Routing with an
-  Email Worker, see [Production](architecture.md#production)) receives mail for that domain and posts each raw message
-  to `POST /api/v1/inbound-mail` with the recipient in `X-Envelope-To` and `INBOUND_MAIL_SECRET` as bearer token.
+- The address domain is `INBOUND_MAIL_DOMAIN`. In production the API receives mail for that domain over SMTP (see
+  [Production](architecture.md#production)); a mail routing service can instead post each raw message to
+  `POST /api/v1/inbound-mail` with the recipient in `X-Envelope-To` and `INBOUND_MAIL_SECRET` as bearer token.
 - Locally, set `INBOUND_MAIL_SECRET` in `apps/api/.env` and post a saved `.eml` file with the `curl` command
   from [CLAUDE.md](../CLAUDE.md#commands).

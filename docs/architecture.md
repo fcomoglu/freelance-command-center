@@ -17,7 +17,6 @@ flowchart LR
     user([Freelancer])
     web[Web app<br/>React]
     mobile[Mobile app<br/>Expo]
-    mail[Cloudflare Email Routing<br/>inbound domain]
     api[API<br/>Spring Boot]
     db[(PostgreSQL)]
     redis[(Redis)]
@@ -30,8 +29,7 @@ flowchart LR
     api --> db & redis
     api --> claude
     sites -->|notification e-mails| mailbox
-    mailbox -->|forwarding rule| mail
-    mail -->|raw MIME, webhook| api
+    mailbox -->|forwarding rule, SMTP to the inbound domain| api
 ```
 
 ## Platform integration strategy
@@ -75,11 +73,15 @@ Patterns in the `platform` module (reasons in [ADR 0010](adr/0010-architecture-s
   domain (`INBOUND_MAIL_DOMAIN`); it can be replaced, and mail to a replaced address is dropped. The response also
   names the platforms read from e-mail with their sender domains, so the forwarding instructions of the clients need
   no change when a platform is added.
-- A mail routing service (Cloudflare Email Routing with an Email Worker, see [Production](#production)) receives
-  mail for the inbound domain and posts the raw MIME message to
-  `POST /api/v1/inbound-mail` with the envelope recipient in `X-Envelope-To` and the shared secret
-  (`INBOUND_MAIL_SECRET`) as bearer token. The webhook has its own security filter chain, because the caller is a
-  service, not a user.
+- The API receives mail for the inbound domain itself, over SMTP (`platform.adapter.in.smtp`,
+  [ADR 0019](adr/0019-receive-forwarded-mail-over-smtp.md)). It applies no SPF, DKIM or DMARC policy, as a forwarded
+  mail fails them by nature; the secret address decides who may deliver, and mail to an address no workspace has is
+  refused at `RCPT`.
+- A mail routing service can deliver instead, by posting the raw MIME message to `POST /api/v1/inbound-mail` with the
+  envelope recipient in `X-Envelope-To` and the shared secret (`INBOUND_MAIL_SECRET`) as bearer token; the Email
+  Worker in `infra/cloudflare/inbound-mail-worker` does this for Cloudflare Email Routing, which however refuses
+  forwarded mail of senders with a strict DMARC policy. The webhook has its own security filter chain, because the
+  caller is a service, not a user.
 - The sender's domain names the platform (its `MailSource`). Every mail is stored once per Message-ID with its raw
   message (`platform.inbound_mails`) and listed for the workspace (`/api/v1/inbound-mails`) as `processed`,
   `unrecognized` (platform known, no parser understands the mail) or `unknown_sender`.
@@ -280,9 +282,7 @@ One host runs `infra/compose.prod.yaml` behind Cloudflare ([ADR 0016](adr/0016-s
 ```mermaid
 flowchart LR
     browser([Browsers, phones]) -->|HTTPS app subdomain| edge[Cloudflare]
-    platforms([Forwarded platform mail]) -->|MX of the apex| routing[Email Routing<br/>catch-all]
-    routing --> worker[Email Worker]
-    worker -->|POST /api/v1/inbound-mail| edge
+    platforms([Forwarded platform mail]) -->|SMTP, port 25: MX of the inbound subdomain| api
     edge -->|tunnel| cloudflared
     subgraph host [Host: infra/compose.prod.yaml]
         cloudflared --> web[web nginx] --> api[API]
@@ -293,14 +293,12 @@ flowchart LR
 ```
 
 - **Host:** a Hetzner Cloud arm64 server running Ubuntu with Docker. SSH accepts keys only, the firewall allows only
-  SSH, the app runs as an unprivileged user in the `docker` group, and security updates install unattended.
+  SSH (Docker publishes the SMTP port past it), the app runs as an unprivileged user in the `docker` group, and security updates install unattended.
 - **Ingress:** a Cloudflare Tunnel; its public hostname (the app subdomain) points to `http://web:80`. The host
-  publishes no ports. Cloudflare appends the client address to `X-Forwarded-For`, which the API trusts behind its
+  publishes no HTTP ports. Cloudflare appends the client address to `X-Forwarded-For`, which the API trusts behind its
   internal proxies.
-- **Mail in:** Email Routing on the apex domain hands every address (catch-all) to the Email Worker in
-  `infra/cloudflare/inbound-mail-worker`, which posts the raw message to the webhook. Its secrets are `API_URL`
-  (`https://` plus the app subdomain) and `INBOUND_MAIL_SECRET` (the same value as in `apps/api/.env`).
-  `INBOUND_MAIL_DOMAIN` is the apex domain.
+- **Mail in:** `INBOUND_MAIL_DOMAIN` is a subdomain with an A record (not proxied) for the host and an MX record
+  naming itself; the host publishes port 25 to the API's SMTP server, which greets with that name.
 - **Mail out:** an SMTP relay with SPF and DKIM on a sending subdomain (`SPRING_MAIL_*`, `FCC_IDENTITY_MAIL_FROM`).
 - **Settings:** `infra/.env` for the stack (app subdomain, database password, tunnel token) and `apps/api/.env` for the
   API, both only on the host.

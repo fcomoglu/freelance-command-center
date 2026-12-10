@@ -119,9 +119,9 @@ the [decision records](docs/adr).
 - **Container images:** the API as a layered Spring Boot jar on a JRE, running as a non-root user; the web app on
   nginx, which also proxies the API so both share one origin.
 - **Production:** one arm64 host on Hetzner Cloud running Docker Compose (API, web, PostgreSQL, Redis, daily
-  backups). **Cloudflare Tunnel** is the only way in: the host publishes no ports.
-- **Inbound mail:** Cloudflare Email Routing hands forwarded platform e-mails to an **Email Worker** (TypeScript),
-  which posts the raw message to the API's webhook.
+  backups). **Cloudflare Tunnel** is the only way in for HTTP: the host publishes only the SMTP port.
+- **Inbound mail:** the API runs its own **SMTP server** for forwarded platform e-mails, so the senders' DMARC
+  policies cannot reject them; a webhook (with a Cloudflare **Email Worker** in TypeScript) is the alternative.
 - **Outbound mail** through an SMTP relay with SPF, DKIM and DMARC.
 - **Delivery:** GitHub Actions builds and tests the API and the clients and builds both images on every pull request;
   a release is a `git push` to the host, whose hook rebuilds and restarts the changed services.
@@ -131,7 +131,7 @@ the [decision records](docs/adr).
 
 | Part | Technology |
 |---|---|
-| Backend | Java 25, Spring Boot 4, Spring Modulith, Spring Security, Spring Data JPA, Hibernate, Flyway |
+| Backend | Java 25, Spring Boot 4, Spring Modulith, Spring Security, Spring Data JPA, Hibernate, Flyway, SubEthaSMTP |
 | Data | PostgreSQL 18 (one schema per module), Redis 8 |
 | AI (planned) | Claude via the official Anthropic Java SDK, behind a port |
 | Web | React 19, TypeScript, Vite, TanStack Router and Query, Tailwind CSS, i18next |

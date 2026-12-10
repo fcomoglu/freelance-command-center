@@ -145,7 +145,11 @@ class ReceiveMailUseCaseTest {
                 raw -> message,
                 new PlatformRegistry(List.of(TestMailSource.ARC_DEV), List.of(parsers)),
                 events::add,
-                new PlatformProperties(new PlatformProperties.Mail("inbound.localhost", "", DataSize.ofMegabytes(5))),
+                new PlatformProperties(new PlatformProperties.Mail(
+                        "inbound.localhost",
+                        "",
+                        DataSize.ofMegabytes(5),
+                        new PlatformProperties.Smtp(false, 2525, "localhost", 20))),
                 Clock.fixed(NOW, ZoneOffset.UTC));
     }
 

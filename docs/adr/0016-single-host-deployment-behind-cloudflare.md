@@ -1,6 +1,7 @@
 # 16. Single-host deployment behind Cloudflare
 
-- Status: accepted
+- Status: accepted; its mail routing service for forwarded mail is superseded by
+  [ADR 0019](0019-receive-forwarded-mail-over-smtp.md)
 - Date: 2026-11-21
 
 ## Context

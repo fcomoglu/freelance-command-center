@@ -73,6 +73,10 @@ fcc:
     mail:
       inbound-domain: ${INBOUND_MAIL_DOMAIN:inbound.localhost}
       webhook-secret: ${INBOUND_MAIL_SECRET:}
+      smtp:
+        enabled: ${INBOUND_SMTP_ENABLED:false}
+        port: ${INBOUND_SMTP_PORT:2525}
+        host-name: ${INBOUND_SMTP_HOST_NAME:${INBOUND_MAIL_DOMAIN:localhost}}
   notification:
     expo:
       access-token: ${EXPO_ACCESS_TOKEN:}
