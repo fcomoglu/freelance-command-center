@@ -89,6 +89,9 @@ export function Alert({ tone, children }: { tone: keyof typeof alertTones; child
   );
 }
 
+/** The column every signed-in screen sits in, so titles line up from screen to screen. */
+export const pageClass = 'mx-auto flex w-full max-w-5xl flex-col gap-6';
+
 /** The panel every list item and form sits on. */
 export const cardClass = 'rounded-2xl border border-line bg-surface';
 

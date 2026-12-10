@@ -32,6 +32,16 @@ class MailMessageTest {
     }
 
     @Test
+    void theExcerptLeavesOutTheLinkTargetsOutlookRendersIntoThePlainText() {
+        String rendered = "[https://cdn5.f-cdn.com/img/logo.png?v=abc&m=6]\n"
+                + "<https://www.freelancer.com/?uniqid=4983&linkid=0>\n"
+                + "Hi Furkan, Here are the latest projects<https://www.freelancer.com/projects/x>, and more.";
+
+        assertThat(mail(Optional.of(rendered), Optional.empty()).excerpt(100))
+                .isEqualTo("Hi Furkan, Here are the latest projects, and more.");
+    }
+
+    @Test
     void aLongTextIsCutAtAWord() {
         assertThat(mail(Optional.of("one two three four five"), Optional.empty())
                         .excerpt(12))

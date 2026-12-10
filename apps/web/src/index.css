@@ -78,4 +78,15 @@
   h2 {
     @apply font-display;
   }
+
+  /* Tailwind's preflight leaves buttons with the default cursor; every enabled control shows a pointer. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  select:not(:disabled),
+  summary,
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  label:has(> input[type='checkbox']:not(:disabled), > input[type='radio']:not(:disabled)) {
+    cursor: pointer;
+  }
 }
