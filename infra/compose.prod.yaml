@@ -34,10 +34,10 @@ services:
       SPRING_DATA_REDIS_HOST: redis
       FCC_IDENTITY_WEB_BASE_URL: https://${APP_DOMAIN:?set APP_DOMAIN in infra/.env}
       FCC_IDENTITY_WEB_ORIGINS: https://${APP_DOMAIN}
-      INBOUND_SMTP_ENABLED: "true"
+      INBOUND_SMTP_ENABLED: 'true'
     # SMTP for forwarded platform mail (docs/adr/0019): the MX record of INBOUND_MAIL_DOMAIN points to this host
     ports:
-      - "25:2525"
+      - '25:2525'
     depends_on:
       postgres:
         condition: service_healthy
