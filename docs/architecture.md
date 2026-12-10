@@ -64,7 +64,9 @@ Patterns in the `platform` module (reasons in [ADR 0010](adr/0010-architecture-s
 - **Anti-corruption layer and chain of parsers:** a `PlatformMailParser` reads one kind of notification e-mail of a
   platform into the canonical models (`JobListing`, `PlatformMessage`, `PlatformNotification`). A platform has any
   number of parsers; the first one that understands a mail reads it, and a mail no parser understands is shown as a
-  notice. The raw mail is kept, so an improved parser can read it again. Freelancer.com's project digest (contests
+  notice. The raw mail is kept, so an improved parser can read it again. Parsers read the plain-text part, which
+  Outlook's **Redirect to** replaces with text it renders from the HTML part, so a parser understands both the
+  platform's own text and Outlook's rendering. Freelancer.com's project digest (contests
   in it are skipped) and Upwork's job alerts have their parsers; the parsers for the other mails are (planned).
 
 ### Forwarded platform e-mails

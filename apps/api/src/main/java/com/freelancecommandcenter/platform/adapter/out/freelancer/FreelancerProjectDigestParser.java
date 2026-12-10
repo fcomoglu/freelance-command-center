@@ -20,18 +20,38 @@ import org.springframework.stereotype.Component;
 
 /**
  * Reads Freelancer.com's digest of projects matching the user's skills ("..., these PHP and HTML projects might
- * interest you") from its plain-text part. Each project is a block of lines: title, {@code Budget:}, {@code Skills:},
- * {@code Description:} with the start of the description, and the project's path. Contests in the digest are skipped:
- * they are not projects one bids on.
+ * interest you") from its plain-text part, which comes in one of two layouts:
+ *
+ * <ul>
+ *   <li>Freelancer's own, kept by mailboxes that forward the mail unchanged: a block of lines per project with the
+ *       title, {@code Budget:}, {@code Skills:}, {@code Description:} with the start of the description, and the
+ *       project's path.
+ *   <li>The one Outlook renders from the HTML part when it redirects the mail: a project is its linked title, the
+ *       start of the description, {@code Skills:} separated by {@code |}, the budget and a "Bid now" link.
+ * </ul>
+ *
+ * Contests in the digest are skipped: they are not projects one bids on. A project has the same ID in both layouts.
  */
 @Component
 class FreelancerProjectDigestParser implements PlatformMailParser {
 
     private static final Pattern SUBJECT = Pattern.compile("(?i).*\\bmight interest you\\s*");
+    private static final URI SITE = URI.create("https://www.freelancer.com");
+    private static final String PROJECT_PATH = "/projects/";
+
     private static final Pattern HEADING_RULE = Pattern.compile("=+");
     private static final String PROJECTS = "Projects";
-    private static final String PROJECT_PATH = "/projects/";
     private static final Pattern BLANK_LINES = Pattern.compile("\n(?:[ \t]*\n)+");
+
+    private static final Pattern RENDERED_PROJECTS = Pattern.compile("PROJECT DESCRIPTION\\s+BUDGET");
+    private static final Pattern RENDERED_CONTESTS = Pattern.compile("CONTEST DESCRIPTION\\s+PRIZE");
+    /** A linked title: {@code Title<https://www.freelancer.com/projects/...>}, maybe followed by tags such as NDA. */
+    private static final Pattern RENDERED_TITLE =
+            Pattern.compile("(.+?)<https?://(?:www\\.)?freelancer\\.com(/projects/[^>]+)>.*");
+
+    private static final Pattern RENDERED_LINK = Pattern.compile("\\s*<https?://[^>]*>");
+    private static final String SEE_MORE = " See more";
+    private static final String BID_NOW = "Bid now";
 
     /** {@code $15 - $25 USD/hr}, {@code $250 - $750 USD} or a single amount; the symbol is ignored for the code. */
     private static final Pattern BUDGET = Pattern.compile(
@@ -39,8 +59,6 @@ class FreelancerProjectDigestParser implements PlatformMailParser {
 
     /** Freelancer cuts the description and marks the cut with " ...". */
     private static final String CUT = " ...";
-
-    private static final URI SITE = URI.create("https://www.freelancer.com");
 
     @Override
     public PlatformCode platform() {
@@ -53,21 +71,31 @@ class FreelancerProjectDigestParser implements PlatformMailParser {
             return Optional.empty();
         }
         Instant sentAt = mail.sentAt().orElse(receivedAt);
+        List<String> lines = Arrays.stream(mail.text()
+                        .get()
+                        .replace("\r\n", "\n")
+                        .replace('\r', '\n')
+                        .split("\n"))
+                .map(String::strip)
+                .toList();
+        return ownLayout(lines, sentAt).or(() -> renderedLayout(lines, sentAt)).map(ParsedMail::ofJobs);
+    }
+
+    /** Sections are headings between rules of {@code =}; blank lines separate the projects. */
+    private static Optional<List<JobListing>> ownLayout(List<String> lines, Instant sentAt) {
         List<JobListing> jobs = new ArrayList<>();
         boolean digest = false;
         String section = "";
-        String text = mail.text().get().replace("\r\n", "\n").replace('\r', '\n');
-        for (String block : BLANK_LINES.split(text)) {
-            List<String> lines =
-                    Arrays.stream(block.strip().split("\n")).map(String::strip).toList();
-            if (isHeading(lines)) {
-                section = lines.get(1);
+        for (String block : BLANK_LINES.split(String.join("\n", lines))) {
+            List<String> blockLines = block.strip().lines().toList();
+            if (isHeading(blockLines)) {
+                section = blockLines.get(1);
                 digest = true;
             } else if (section.equals(PROJECTS)) {
-                project(lines, sentAt).ifPresent(jobs::add);
+                ownProject(blockLines, sentAt).ifPresent(jobs::add);
             }
         }
-        return digest ? Optional.of(ParsedMail.ofJobs(jobs)) : Optional.empty();
+        return digest ? Optional.of(jobs) : Optional.empty();
     }
 
     private static boolean isHeading(List<String> lines) {
@@ -77,15 +105,80 @@ class FreelancerProjectDigestParser implements PlatformMailParser {
     }
 
     /** A block that is not a whole project, such as the closing link to more jobs, is skipped. */
-    private static Optional<JobListing> project(List<String> lines, Instant sentAt) {
+    private static Optional<JobListing> ownProject(List<String> lines, Instant sentAt) {
         String link = lines.getLast();
         int description = lines.indexOf("Description:");
         if (lines.size() < 3 || !link.startsWith(PROJECT_PATH) || description < 1) {
             return Optional.empty();
         }
+        return job(
+                link,
+                lines.getFirst(),
+                description(lines.subList(description + 1, lines.size() - 1)),
+                field(lines, "Budget:").flatMap(FreelancerProjectDigestParser::budget),
+                field(lines, "Skills:").map(value -> skills(value, ",")).orElse(List.of()),
+                sentAt);
+    }
+
+    /** Sections start at their column headings; each project runs from its linked title to its "Bid now" link. */
+    private static Optional<List<JobListing>> renderedLayout(List<String> lines, Instant sentAt) {
+        int start = indexOf(lines, RENDERED_PROJECTS);
+        int contests = indexOf(lines, RENDERED_CONTESTS);
+        if (start < 0 && contests < 0) {
+            return Optional.empty();
+        }
+        List<JobListing> jobs = new ArrayList<>();
+        int end = contests < 0 ? lines.size() : contests;
+        List<String> project = new ArrayList<>();
+        for (String line : lines.subList(start < 0 ? end : start + 1, Math.max(end, start + 1))) {
+            if (isRenderedTitle(line)) {
+                project.clear();
+            }
+            project.add(line);
+            if (line.startsWith(BID_NOW)) {
+                renderedProject(project, sentAt).ifPresent(jobs::add);
+                project.clear();
+            }
+        }
+        return Optional.of(jobs);
+    }
+
+    /** The "See more" link at the end of a description and the "Bid now" link point to the project as well. */
+    private static boolean isRenderedTitle(String line) {
+        Matcher title = RENDERED_TITLE.matcher(line);
+        return title.matches() && !line.startsWith(BID_NOW) && !title.group(1).endsWith(SEE_MORE);
+    }
+
+    private static Optional<JobListing> renderedProject(List<String> lines, Instant sentAt) {
+        Matcher title = RENDERED_TITLE.matcher(lines.getFirst());
+        int skills = indexOf(lines, Pattern.compile("Skills:.*"));
+        if (!isRenderedTitle(lines.getFirst()) || !title.matches() || skills < 1) {
+            return Optional.empty();
+        }
+        List<String> description = lines.subList(1, skills).stream()
+                .map(line -> RENDERED_LINK.matcher(line).replaceAll(""))
+                .map(line -> line.endsWith(SEE_MORE) ? line.substring(0, line.length() - SEE_MORE.length()) : line)
+                .toList();
+        Optional<Budget> budget = lines.subList(skills + 1, lines.size()).stream()
+                .map(FreelancerProjectDigestParser::budget)
+                .flatMap(Optional::stream)
+                .findFirst();
+        return job(
+                title.group(2),
+                title.group(1).strip(),
+                description(description),
+                budget,
+                skills(lines.get(skills).substring("Skills:".length()), "\\|"),
+                sentAt);
+    }
+
+    /** The project's ID is the last segment of its path, which both layouts share. */
+    private static Optional<JobListing> job(
+            String link, String title, String description, Optional<Budget> budget, List<String> skills, Instant at) {
         String path = link.split("[?#]", 2)[0];
-        String slug = path.substring(path.lastIndexOf('/') + 1).replaceFirst("\\.html$", "");
-        if (slug.isEmpty()) {
+        String slug = path.replaceFirst("/+$", "");
+        slug = slug.substring(slug.lastIndexOf('/') + 1).replaceFirst("\\.html$", "");
+        if (slug.isEmpty() || title.isEmpty()) {
             return Optional.empty();
         }
         URI url;
@@ -97,19 +190,24 @@ class FreelancerProjectDigestParser implements PlatformMailParser {
         return Optional.of(new JobListing(
                 PlatformCode.FREELANCER,
                 slug,
-                lines.getFirst(),
-                description(lines.subList(description + 1, lines.size() - 1)),
+                title,
+                description,
                 url,
-                field(lines, "Budget:")
-                        .flatMap(FreelancerProjectDigestParser::budget)
-                        .orElse(null),
-                field(lines, "Skills:")
-                        .map(FreelancerProjectDigestParser::skills)
-                        .orElse(List.of()),
+                budget.orElse(null),
+                skills,
                 null,
                 null,
-                sentAt,
-                sentAt));
+                at,
+                at));
+    }
+
+    private static int indexOf(List<String> lines, Pattern pattern) {
+        for (int i = 0; i < lines.size(); i++) {
+            if (pattern.matcher(lines.get(i)).matches()) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     private static Optional<String> field(List<String> lines, String label) {
@@ -126,8 +224,8 @@ class FreelancerProjectDigestParser implements PlatformMailParser {
                 : text;
     }
 
-    private static List<String> skills(String value) {
-        return Arrays.stream(value.split(","))
+    private static List<String> skills(String value, String separator) {
+        return Arrays.stream(value.split(separator))
                 .map(String::strip)
                 .filter(skill -> !skill.isEmpty())
                 .toList();

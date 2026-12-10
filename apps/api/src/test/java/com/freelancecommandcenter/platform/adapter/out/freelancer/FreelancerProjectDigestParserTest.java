@@ -77,6 +77,35 @@ class FreelancerProjectDigestParserTest {
             The Freelancer Team
             """;
 
+    /** The shape of the plain text Outlook renders from a real digest's HTML part when it redirects the mail. */
+    private static final String REDIRECTED_DIGEST = """
+            [https://cdn.f-cdn.com/img/logo.png] <https://www.freelancer.com/?linkid=0>
+            Hi Alex,
+            Here are the latest projects and contests matching your skills<https://www.freelancer.com/me/?linkid=1>:
+            PROJECT DESCRIPTION             BUDGET
+            Bakery Order Tracking Dashboard<https://www.freelancer.com/projects/php/Bakery-Order-Tracking-Dashboard/?utm_campaign=latest_project_contest&utm_content=html&linkid=2>     NDA
+            Our bakery takes orders by phone and on paper. We need a small dashboard that lists the day's orders and \
+            shows which are ready for ... See more<https://www.freelancer.com/projects/php/Bakery-Order-Tracking-Dashboard/?linkid=3>
+            Skills:  Laravel | MySQL | PHP | Web Development
+            $15 - $25 USD /hr
+            Bid now <https://www.freelancer.com/projects/php/Bakery-Order-Tracking-Dashboard/?utm_source=project_cta&linkid=4>
+            Migrate Plugin to Symfony 7<https://www.freelancer.com/projects/symfony/Migrate-Plugin-Symfony/?linkid=5>
+            Upgrade an internal bundle and its tests.
+            Skills:  PHP | Symfony
+            $1,500 - $1,800 USD
+            Bid now <https://www.freelancer.com/projects/symfony/Migrate-Plugin-Symfony/?linkid=6>
+            CONTEST DESCRIPTION             PRIZE
+            Landing Page Design<https://www.freelancer.com/contest/Landing-Page-Design-2807593/?linkid=7>     Guaranteed
+            A one-page design for a launch.
+            Skills:  HTML | Website Design
+            USD
+            $135
+            Enter now <https://www.freelancer.com/contest/Landing-Page-Design-2807593/?linkid=8>
+            View more jobs matching your skills! [https://cdn.f-cdn.com/img/arrow.png]  <https://www.freelancer.com/search/projects/?linkid=9>
+            Regards,
+            The Freelancer Team
+            """;
+
     private final FreelancerProjectDigestParser parser = new FreelancerProjectDigestParser();
 
     @Test
@@ -118,6 +147,42 @@ class FreelancerProjectDigestParserTest {
     @Test
     void aDigestWithoutProjectsIsUnderstoodAndCarriesNoJobs() {
         String contestsOnly = DIGEST.substring(DIGEST.indexOf("========\nContests"));
+
+        assertThat(parser.parse(digest(contestsOnly), RECEIVED))
+                .hasValueSatisfying(parsed -> assertThat(parsed.jobs()).isEmpty());
+    }
+
+    @Test
+    void readsTheDigestOutlookRendersWhenItRedirectsTheMailWithTheSameProjectIds() {
+        List<JobListing> jobs = parser.parse(digest(REDIRECTED_DIGEST.replace("\n", "\r\n")), RECEIVED)
+                .orElseThrow()
+                .jobs();
+
+        assertThat(jobs)
+                .extracting(JobListing::externalId)
+                .containsExactly("Bakery-Order-Tracking-Dashboard", "Migrate-Plugin-Symfony");
+        assertThat(jobs.getFirst())
+                .isEqualTo(new JobListing(
+                        PlatformCode.FREELANCER,
+                        "Bakery-Order-Tracking-Dashboard",
+                        "Bakery Order Tracking Dashboard",
+                        "Our bakery takes orders by phone and on paper. We need a small dashboard that lists the day's"
+                                + " orders and shows which are ready for…",
+                        URI.create("https://www.freelancer.com/projects/php/Bakery-Order-Tracking-Dashboard/"),
+                        new Budget(BudgetType.HOURLY, Money.of("15", "USD"), Money.of("25", "USD")),
+                        List.of("Laravel", "MySQL", "PHP", "Web Development"),
+                        null,
+                        null,
+                        SENT,
+                        SENT));
+        assertThat(jobs.get(1).budget())
+                .isEqualTo(new Budget(BudgetType.FIXED, Money.of("1500", "USD"), Money.of("1800", "USD")));
+        assertThat(jobs.get(1).description()).isEqualTo("Upgrade an internal bundle and its tests.");
+    }
+
+    @Test
+    void aRedirectedDigestWithoutProjectsIsUnderstoodAndCarriesNoJobs() {
+        String contestsOnly = REDIRECTED_DIGEST.substring(REDIRECTED_DIGEST.indexOf("CONTEST DESCRIPTION"));
 
         assertThat(parser.parse(digest(contestsOnly), RECEIVED))
                 .hasValueSatisfying(parsed -> assertThat(parsed.jobs()).isEmpty());
