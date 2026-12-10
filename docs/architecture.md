@@ -143,7 +143,7 @@ Reasons in [ADR 0015](adr/0015-platform-notification-feed.md).
 | Module | Responsibility |
 |---|---|
 | `identity` | Users, workspaces, authentication (JWT access + refresh tokens). |
-| `profile` | The freelancer's professional profile, the input of AI scoring and proposals (planned). |
+| `profile` | The freelancer's profile: free text the user writes about their experience, projects and rates, the input of proposal drafts ([ADR 0021](adr/0021-profile-written-by-the-user.md)). |
 | `platform` | Inbox addresses for forwarded e-mails and the per-platform mail sources and parsers. The only module that knows platform specifics. |
 | `job` | The jobs of each workspace, read from its forwarded e-mails: normalized listings and de-duplication. |
 | `messaging` | The inbox: conversations and messages from every platform, per workspace, with unread state. |

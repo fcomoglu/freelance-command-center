@@ -9,6 +9,7 @@ import { JobsPage } from './pages/jobs';
 import { MessagesPage } from './pages/messages';
 import { NotificationsPage } from './pages/notifications';
 import { PlatformMailPage } from './pages/platform-mail';
+import { ProfilePage } from './pages/profile';
 import { ResetPasswordPage } from './pages/reset-password';
 import { SignInPage } from './pages/sign-in';
 import { SignUpPage } from './pages/sign-up';
@@ -109,6 +110,12 @@ const notificationsRoute = createRoute({
   component: NotificationsPage,
 });
 
+const profileRoute = createRoute({
+  getParentRoute: () => appLayoutRoute,
+  path: '/profile',
+  component: ProfilePage,
+});
+
 const platformMailRoute = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: '/platform-mail',
@@ -128,6 +135,7 @@ const routeTree = rootRoute.addChildren([
     messagesRoute,
     notificationsRoute,
     jobAlertsRoute,
+    profileRoute,
     platformMailRoute,
   ]),
 ]);

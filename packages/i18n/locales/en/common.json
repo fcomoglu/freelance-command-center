@@ -9,7 +9,8 @@
     "settings": "Settings",
     "jobAlerts": "Job alerts",
     "platformMail": "Platform e-mails",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "profile": "Profile"
   },
   "platforms": {
     "freelancer": "Freelancer.com",
@@ -131,6 +132,9 @@
     },
     "server": {
       "error": "Something went wrong on our side. Please try again later."
+    },
+    "profile": {
+      "text_too_long": "A profile has at most 8,000 characters."
     }
   },
   "jobAlerts": {
@@ -152,6 +156,14 @@
     "disablePush": "Turn off notifications",
     "pushDenied": "Notifications are blocked. Allow them for this app in the phone settings.",
     "pushUnsupported": "This app cannot receive notifications here: they need the installed app on a real phone, not Expo Go."
+  },
+  "profile": {
+    "title": "Profile",
+    "intro": "Tell about your experience, your notable projects and your rates in your own words. Proposal drafts are written from this text; nothing here is shared with the platforms.",
+    "label": "About you",
+    "hint": "Copying from your CV or platform profile is fine. {{used}} / {{max}} characters.",
+    "save": "Save profile",
+    "saved": "Profile saved."
   },
   "notifications": {
     "title": "Notifications",

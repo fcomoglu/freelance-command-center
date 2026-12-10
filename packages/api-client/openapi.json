@@ -438,7 +438,7 @@
     "/api/v1/job-filter" : {
       "get" : {
         "description" : "Decides which new jobs are notified. Without keywords no job is notified.",
-        "operationId" : "get",
+        "operationId" : "get_1",
         "responses" : {
           "200" : {
             "content" : {
@@ -458,7 +458,7 @@
         "tags" : [ "Job filter" ]
       },
       "put" : {
-        "operationId" : "change",
+        "operationId" : "change_1",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -543,7 +543,7 @@
     "/api/v1/mail-inbox" : {
       "get" : {
         "description" : "The platforms are read from their notification e-mails, forwarded here.",
-        "operationId" : "get_1",
+        "operationId" : "get_2",
         "responses" : {
           "200" : {
             "content" : {
@@ -704,6 +704,59 @@
         } ],
         "summary" : "Mark a notification as read",
         "tags" : [ "Notifications" ]
+      }
+    },
+    "/api/v1/profile" : {
+      "get" : {
+        "description" : "Empty until the user writes one.",
+        "operationId" : "get",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Profile"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "summary" : "The workspace's profile",
+        "tags" : [ "Profile" ]
+      },
+      "put" : {
+        "operationId" : "change",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ProfileRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Profile"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "bearer" : [ ]
+        } ],
+        "summary" : "Replace the workspace's profile",
+        "tags" : [ "Profile" ]
       }
     }
   },
@@ -1144,6 +1197,28 @@
           }
         },
         "required" : [ "email" ]
+      },
+      "Profile" : {
+        "type" : "object",
+        "properties" : {
+          "text" : {
+            "type" : "string",
+            "description" : "Without surrounding white space; empty when the user has not written one"
+          }
+        },
+        "required" : [ "text" ]
+      },
+      "ProfileRequest" : {
+        "type" : "object",
+        "properties" : {
+          "text" : {
+            "type" : "string",
+            "description" : "Experience, projects and rates in the user's own words; empty removes the profile",
+            "maxLength" : 8000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "text" ]
       },
       "RefreshRequest" : {
         "type" : "object",

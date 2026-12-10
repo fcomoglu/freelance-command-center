@@ -5,6 +5,7 @@ import { supportedLanguages } from '@fcc/i18n';
 
 import { AccountSection } from '@/components/account-section';
 import { JobAlertsSection } from '@/components/job-alerts-section';
+import { ProfileSection } from '@/components/profile-section';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
@@ -19,6 +20,9 @@ export default function SettingsScreen() {
       <SafeAreaView style={styles.safeArea}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <JobAlertsSection />
+          <View style={styles.separated}>
+            <ProfileSection />
+          </View>
           <ThemedText type="subtitle" style={styles.heading}>
             {t('settings.language')}
           </ThemedText>
@@ -53,6 +57,7 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, width: '100%', maxWidth: MaxContentWidth },
   content: { padding: Spacing.four, gap: Spacing.two },
   heading: { marginTop: Spacing.four },
+  separated: { marginTop: Spacing.four },
   option: {
     flexDirection: 'row',
     alignItems: 'center',
