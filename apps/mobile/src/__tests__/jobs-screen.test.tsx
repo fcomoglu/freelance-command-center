@@ -1,14 +1,16 @@
 import type { components } from '@fcc/api-client';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { Linking } from 'react-native';
 
 import { api } from '@/api';
-import JobsScreen from '@/app/(app)/index';
+import JobsScreen from '@/app/(app)/(tabs)/index';
 import { ok, renderScreen } from '@/test-support';
 
 type Job = components['schemas']['Job'];
 
 jest.mock('@/api', () => ({ api: { fetchClient: { GET: jest.fn() } } }));
+jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 
 const fetchClient = jest.mocked(api.fetchClient);
 
@@ -66,5 +68,28 @@ describe('JobsScreen', () => {
         expect.objectContaining({ params: { query: { limit: 20, platform: 'upwork', cursor: undefined } } }),
       ),
     );
+  });
+
+  it('opens the proposal screen of a job when proposal drafts are set up', async () => {
+    fetchClient.GET.mockImplementation((async (path: string) =>
+      path === '/api/v1/proposal-drafts/availability'
+        ? ok({ available: true })
+        : ok({ items: [job], nextCursor: null })) as never);
+    await renderScreen(<JobsScreen />);
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Create proposal' }));
+
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/jobs/[jobId]/proposal',
+      params: { jobId: 'j-1' },
+    });
+    expect(Linking.openURL).not.toHaveBeenCalled();
+  });
+
+  it('offers no proposals when the server has no language model', async () => {
+    await renderScreen(<JobsScreen />);
+    await screen.findByText('Spring Boot REST API');
+
+    expect(screen.queryByRole('button', { name: 'Create proposal' })).toBeNull();
   });
 });

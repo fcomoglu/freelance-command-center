@@ -22,7 +22,7 @@ React Native clients on a generated, typed API contract, and a containerized pro
 | **Bid and platform notifications:** decisions on your proposals and platform notices in one feed | in progress (every forwarded platform e-mail appears as a notice; proposal decisions need their parsers) |
 | **Profile:** your experience, projects and rates in your own words, the input of proposal drafts; never shared with the platforms | done |
 | **AI fit score** for every job, based on your profile, with the reasons behind the score | planned |
-| **Proposal drafts:** "Create proposal" on a job writes a draft with Claude in the job's language, with a suggested bid, from your profile and optionally the full listing you paste; you edit and copy it and send it on the platform | done (web) |
+| **Proposal drafts:** "Create proposal" on a job writes a draft with Claude in the job's language, with a suggested bid, from your profile and optionally the full listing you paste; you edit and copy it and send it on the platform | done |
 | **Multi-language UI** (English, Turkish), on the web and on mobile | done |
 
 ## Architecture
