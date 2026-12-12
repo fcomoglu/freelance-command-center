@@ -5,10 +5,10 @@
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
     "@expo-google-fonts/space-grotesk": "^0.4.1",
-    "@expo/ui": "~58.1.0",
+    "@expo/ui": "~58.1.1",
     "@fcc/api-client": "*",
     "@fcc/i18n": "*",
-    "@tanstack/react-query": "^5.108.4",
+    "@tanstack/react-query": "^5.108.7",
     "@testing-library/react-native": "^14.1.1",
     "@types/jest": "30.0.0",
     "expo": "~58.1.1",
