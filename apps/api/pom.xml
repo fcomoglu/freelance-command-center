@@ -29,8 +29,8 @@
         <spotless.version>3.12.0</spotless.version>
         <palantir-java-format.version>2.103.0</palantir-java-format.version>
         <bouncycastle.version>1.87</bouncycastle.version>
-        <subethasmtp.version>7.1.7</subethasmtp.version>
-        <jsoup.version>1.21.1</jsoup.version>
+        <subethasmtp.version>7.2.2</subethasmtp.version>
+        <jsoup.version>1.24.1</jsoup.version>
         <anthropic-java.version>3.20.0</anthropic-java.version>
     </properties>
 
