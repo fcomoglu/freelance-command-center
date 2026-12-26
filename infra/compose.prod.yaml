@@ -54,7 +54,7 @@ services:
 
   # The only way in for HTTP: Cloudflare forwards the app's hostname to http://web:80 (configured on the tunnel).
   tunnel:
-    image: cloudflare/cloudflared:2026.12.0
+    image: cloudflare/cloudflared:2026.12.2
     restart: unless-stopped
     command: tunnel --no-autoupdate run
     environment:
